@@ -51,6 +51,11 @@ public class QuizStagePreviewCheck {
             await(() -> titled("Stage Preview") != null);
             onEdt(() -> button(titled("Stage Preview"), Difficulty.BEGINNER.getLabel()).doClick(0));
             await(() -> current() != null && titled("JavaJolt dev: difficulty switcher") != null);
+            onEdt(() -> {
+                JFrame switcher = (JFrame) titled("JavaJolt dev: difficulty switcher");
+                check(current().getIconImages().size() == 7 && switcher.getIconImages().equals(current().getIconImages()),
+                        "StagePreview main window and difficulty switcher share the official icons");
+            });
             onEdt(() -> System.out.println("Display scale=" + current().getGraphicsConfiguration().getDefaultTransform()));
             for (Difficulty difficulty : Difficulty.values()) {
                 onEdt(() -> {

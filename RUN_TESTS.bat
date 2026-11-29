@@ -11,7 +11,7 @@ if errorlevel 1 (
 
 if not exist out mkdir out
 echo Compiling JavaJolt and its tests...
-javac -encoding UTF-8 -d out -sourcepath src src\edu\batstateu\javajolt\GameApplication.java src\edu\batstateu\javajolt\preview\MechanicsCheck.java tests\ProgressConsistencyCheck.java tests\ContentCoverageCheck.java tests\TutorialLogicCheck.java tests\JoltSoundRulesCheck.java tests\SwingTimerFlowCheck.java tests\SwingNavigationSmokeCheck.java tests\EnemyArtworkIntegrationCheck.java tests\AchievementBadgeIntegrationCheck.java tests\SettingsIntegrationCheck.java tests\IsolatedPreferencesFactory.java tests\MusicIntegrationCheck.java tests\MusicNavigationCheck.java tests\DashboardRefinementCheck.java tests\CountdownSoundCheck.java tests\JingleDuckingCheck.java tests\QuizLayoutCheck.java tests\QuizStagePreviewCheck.java tests\JavaCodeEditorCheck.java tests\JavaCodeEditorGuiCheck.java
+javac -encoding UTF-8 -d out -sourcepath src src\edu\batstateu\javajolt\GameApplication.java src\edu\batstateu\javajolt\preview\MechanicsCheck.java tests\ProgressConsistencyCheck.java tests\ContentCoverageCheck.java tests\TutorialLogicCheck.java tests\JoltSoundRulesCheck.java tests\SwingTimerFlowCheck.java tests\SwingNavigationSmokeCheck.java tests\EnemyArtworkIntegrationCheck.java tests\AchievementBadgeIntegrationCheck.java tests\SettingsIntegrationCheck.java tests\IsolatedPreferencesFactory.java tests\MusicIntegrationCheck.java tests\MusicNavigationCheck.java tests\DashboardRefinementCheck.java tests\CountdownSoundCheck.java tests\JingleDuckingCheck.java tests\QuizLayoutCheck.java tests\QuizStagePreviewCheck.java tests\JavaCodeEditorCheck.java tests\JavaCodeEditorGuiCheck.java tests\ApplicationIconCheck.java
 if errorlevel 1 goto failed
 
 echo.
@@ -107,6 +107,11 @@ if errorlevel 1 goto failed
 echo.
 echo ==== Native editor keyboard and clipboard checks ====
 java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out JavaCodeEditorGuiCheck
+if errorlevel 1 goto failed
+
+echo.
+echo ==== Application icons and optional resource loading ====
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out ApplicationIconCheck
 if errorlevel 1 goto failed
 
 echo ALL JAVAJOLT TEST SUITES PASSED

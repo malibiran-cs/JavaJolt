@@ -32,6 +32,8 @@ import edu.batstateu.javajolt.ui.swing.screen.WelcomeScreen;
 import edu.batstateu.javajolt.ui.swing.screen.ResultsScreen;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
@@ -46,6 +48,7 @@ import edu.batstateu.javajolt.service.AnswerTimerService;
 import edu.batstateu.javajolt.ui.swing.screen.SettingsScreen;
 
 public class MainWindow extends JFrame {
+    private static final int[] APPLICATION_ICON_SIZES = {16, 24, 32, 48, 64, 128, 256};
     private final CardLayout cards = new CardLayout();
     private final JPanel container = new JPanel(cards);
 
@@ -87,6 +90,25 @@ public class MainWindow extends JFrame {
     private TopicSelectionScreen topicScreen;
     private int questionIndex;
     private ResultsScreen resultsScreen;
+
+    private void configureWindowIcon() {
+        List<Image> icons = new ArrayList<>();
+        for (int size : APPLICATION_ICON_SIZES) {
+            String name = "icons/javajolt_" + size;
+            try {
+                BufferedImage icon = UiAssets.image(name);
+                if (icon.getWidth() != size || icon.getHeight() != size || !icon.getColorModel().hasAlpha()) {
+                    System.err.println("Optional application icon " + name + ": expected " + size + "x" + size + " with transparency");
+                    continue;
+                }
+                icons.add(icon);
+            } catch (IllegalStateException | SecurityException e) {
+                Throwable cause = e.getCause() == null ? e : e.getCause();
+                System.err.println("Optional application icon " + name + " unavailable: " + cause.getMessage());
+            }
+        }
+        if (!icons.isEmpty()) setIconImages(icons);
+    }
 
     private void showSettings() {
         settingsScreen.refreshFromPreferences();
@@ -143,6 +165,7 @@ public class MainWindow extends JFrame {
             SaveService saveService, TutorialCoordinator tutorialCoordinator, MusicPlayer musicPlayer,
             LessonService lessonService) {
             super("JavaJolt");
+        configureWindowIcon();
         this.musicPlayer = musicPlayer;
         this.musicDucking = new MusicDucking(musicPlayer::setDuckingGain);
         this.lessonService = lessonService;

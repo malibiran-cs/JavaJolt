@@ -285,3 +285,22 @@ close. See `src/edu/batstateu/javajolt/ui/swing/assets/music/README.txt` for map
 gain math and unavailable-mixer behavior. `RUN_TESTS.bat` includes music lifecycle
 and window-routing checks with isolated test preferences. Real-device listening
 and phase status are recorded in the OST Phase 1 change report.
+
+## Windows application icon and optional shortcut
+
+The running Swing window uses the official transparent JavaJolt PNG icons.
+Windows chooses the appropriate size for its title bar and other supported
+window/shell surfaces. Theme changes do not alter the artwork.
+
+To give a desktop shortcut the same icon:
+
+1. Create a Windows shortcut targeting `RUN_JAVAJOLT.bat`.
+2. Open the shortcut's **Properties > Shortcut > Change Icon > Browse**.
+3. Choose `art-source/icons/javajolt.ico` and apply it.
+4. Keep the project directory in place; update the shortcut paths if moved.
+
+The ICO customizes the shortcut, not the batch file itself. The batch launcher
+still uses `java` and retains its normal compilation/startup diagnostics.
+Pinned taskbar shortcuts and executable grouping may retain a shell-cached
+icon independently of the running Swing window. No wrapper or installer is
+required. See [artwork documentation](art-source/README.md#official-application-icon).
