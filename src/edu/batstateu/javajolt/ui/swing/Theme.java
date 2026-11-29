@@ -219,8 +219,18 @@ private static void refreshComponent(
     public static final int ANSWER_FIELD_WIDTH = 360;
     public static final int ANSWER_FIELD_HEIGHT = 64;
     public static final int CHOICE_TEXT_WIDTH = 260;
-    public static final int CODE_EDITOR_ROWS = 10;
+    public static final int CODE_EDITOR_ROWS = 12;
     public static final int CODE_EDITOR_COLUMNS = 70;
+    public static final int CODE_QUIZ_PADDING = 16;
+    public static final int CODE_BATTLE_ANSWER_GAP = 12;
+    public static final int CODE_BATTLE_BOTTOM_PADDING = 4;
+    public static final int CODE_ANSWER_PADDING = 12;
+    public static final int CODE_CONTENT_GAP = 8;
+    public static final int CODE_EDITOR_PADDING = 8;
+    public static final int CODE_PROMPT_MIN_HEIGHT = 64;
+    public static final int CODE_PROMPT_MAX_HEIGHT = 112;
+    public static final int CODE_REQUIREMENTS_MAX_HEIGHT = 84;
+    public static final int CODE_FOOTER_TEXT_WIDTH = 480;
     // Tutorial popup body viewport; long text remains scrollable.
     public static final int TUTORIAL_BODY_ROWS = 9;
     public static final int TUTORIAL_BODY_COLUMNS = 56;

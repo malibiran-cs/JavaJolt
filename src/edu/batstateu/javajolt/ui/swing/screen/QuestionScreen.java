@@ -13,6 +13,8 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
+import javax.swing.text.JTextComponent;
+import javax.swing.text.View;
 import edu.batstateu.javajolt.ui.swing.SoundEffect;
 import edu.batstateu.javajolt.ui.swing.UiSounds;
 import edu.batstateu.javajolt.ui.swing.component.JavaCodeEditor;
@@ -37,6 +39,8 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -88,6 +92,11 @@ public class QuestionScreen extends Screen {
     private final JLabel enemyNameLabel = createLabel(" ");
     private final EnemyPortraitView enemyPortrait = new EnemyPortraitView();
     private String currentEnemyName = "";
+    private final JPanel battleArea;
+    private JScrollPane promptScroll;
+    private JPanel questionHeader;
+    private JPanel statusRow;
+    private boolean codingLayout;
 
     public QuestionScreen(
             Consumer<String> onSubmit,
@@ -97,7 +106,8 @@ public class QuestionScreen extends Screen {
         putClientProperty(ButtonSounds.SILENT_ZONE, Boolean.TRUE);
         this.onPowerUp = onPowerUp;
         this.onTopics = onTopics;
-        add(createBattleArea(), BorderLayout.NORTH);
+        battleArea = createBattleArea();
+        add(battleArea, BorderLayout.NORTH);
         answerPanel.setBorder(BorderFactory.createEmptyBorder(Theme.GAP_L, Theme.GAP_L, Theme.GAP_L, Theme.GAP_L));
         answerContent.setOpaque(false);
         actionRow.setOpaque(false);
@@ -176,14 +186,32 @@ public class QuestionScreen extends Screen {
         promptText.setFocusable(false);
         promptText.setOpaque(false);
         promptText.setBorder(BorderFactory.createEmptyBorder());
-        JScrollPane promptScroll = new JScrollPane(promptText);
-        promptScroll.setPreferredSize(new Dimension(
-                Theme.QUESTION_PROMPT_WIDTH, Theme.QUESTION_PROMPT_HEIGHT));
+        promptScroll = new JScrollPane(promptText) {
+            @Override
+            public Dimension getPreferredSize() {
+                int height = Theme.QUESTION_PROMPT_HEIGHT;
+                if (codingLayout) {
+                    int width = getViewport().getExtentSize().width;
+                    height = Math.max(Theme.CODE_PROMPT_MIN_HEIGHT,
+                            Math.min(Theme.CODE_PROMPT_MAX_HEIGHT, wrappedTextHeight(promptText, width)));
+                }
+                return new Dimension(Theme.QUESTION_PROMPT_WIDTH, height);
+            }
+        };
         promptScroll.setBorder(BorderFactory.createEmptyBorder());
         promptScroll.setOpaque(false);
         promptScroll.getViewport().setOpaque(false);
+        promptScroll.getViewport().addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) {
+                if (codingLayout) {
+                    updateJoltLayout();
+                    battleArea.revalidate();
+                }
+            }
+        });
         
-        JPanel questionHeader = new JPanel(
+        questionHeader = new JPanel(
                 new BorderLayout(0, Theme.GAP_S)
         );
 
@@ -216,7 +244,7 @@ public class QuestionScreen extends Screen {
                 textWidth("JOLT: 99x   (+999 points)")) + Theme.GAP_S;
         rightStatus.setPreferredSize(new Dimension(rightStatusWidth, rightStatus.getPreferredSize().height));
 
-        JPanel statusRow = new JPanel(new BorderLayout(Theme.GAP_S, 0));
+        statusRow = new JPanel(new BorderLayout(Theme.GAP_S, 0));
         statusRow.setOpaque(false);
         statusRow.add(leftStatus, BorderLayout.WEST);
         statusRow.add(rightStatus, BorderLayout.EAST);
@@ -275,6 +303,148 @@ public class QuestionScreen extends Screen {
         return getFontMetrics(Theme.FONT_BODY).stringWidth(text);
     }
 
+    private void configureQuestionLayout(boolean coding) {
+        codingLayout = coding;
+        int outer = coding ? Theme.CODE_QUIZ_PADDING : Theme.GAP_XL;
+        int inner = coding ? Theme.CODE_ANSWER_PADDING : Theme.GAP_L;
+        setBorder(BorderFactory.createEmptyBorder(outer, outer, outer, outer));
+        ((BorderLayout) getLayout()).setVgap(coding ? Theme.CODE_BATTLE_ANSWER_GAP : Theme.GAP_L);
+        battleArea.setBorder(BorderFactory.createEmptyBorder(0, 0,
+                coding ? Theme.CODE_BATTLE_BOTTOM_PADDING : Theme.GAP_M, 0));
+        answerPanel.setBorder(BorderFactory.createEmptyBorder(inner, inner, inner, inner));
+        ((BorderLayout) answerContent.getLayout()).setVgap(coding ? Theme.CODE_CONTENT_GAP : Theme.GAP_M);
+        ((BorderLayout) actionRow.getLayout()).setVgap(coding ? Theme.CODE_CONTENT_GAP : 0);
+        for (RoundedButton button : powerUpButtons.values()) {
+            int vertical = coding ? Theme.GAP_S : Theme.GAP_M;
+            int horizontal = coding ? Theme.GAP_M : Theme.GAP_L;
+            button.setBorder(BorderFactory.createEmptyBorder(vertical, horizontal, vertical, horizontal));
+        }
+        updateJoltLayout();
+        revalidate();
+        repaint();
+    }
+
+    // At narrow widths the milestone gets a full row rather than clipping between statistics.
+    private void updateJoltLayout() {
+        BorderLayout statusLayout = (BorderLayout) statusRow.getLayout();
+        int occupied = statusLayout.getLayoutComponent(BorderLayout.WEST).getPreferredSize().width
+                + statusLayout.getLayoutComponent(BorderLayout.EAST).getPreferredSize().width
+                + Theme.GAP_S * 2;
+        Dimension message = joltMessageLabel.getUI().getPreferredSize(joltMessageLabel);
+        boolean stacked = codingLayout && questionHeader.getWidth() > 0
+                && !joltMessageLabel.getText().isBlank()
+                && questionHeader.getWidth() - occupied < message.width;
+        JPanel target = stacked ? questionHeader : statusRow;
+        boolean changed = false;
+        if (joltMessageLabel.getParent() != target) {
+            target.add(joltMessageLabel, BorderLayout.CENTER);
+            changed = true;
+        }
+        Dimension preferred = stacked ? new Dimension(0, message.height) : new Dimension(0, 0);
+        if (!preferred.equals(joltMessageLabel.getPreferredSize())) {
+            joltMessageLabel.setPreferredSize(preferred);
+            changed = true;
+        }
+        int height = statusRow.getPreferredSize().height + Theme.GAP_S + questionProgress.getPreferredSize().height;
+        if (stacked) height += message.height + Theme.GAP_S;
+        Dimension header = new Dimension(Theme.QUESTION_PROMPT_WIDTH, height);
+        if (!header.equals(questionHeader.getPreferredSize())) {
+            questionHeader.setPreferredSize(header);
+            changed = true;
+        }
+        if (changed) battleArea.revalidate();
+    }
+
+    private JPanel createCodingHeader() {
+        JPanel title = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        title.setOpaque(false);
+        answerHeading.setText("ANSWER / ");
+        title.add(answerHeading);
+        JLabel codeTitle = createLabel("JAVA CODE EDITOR");
+        codeTitle.setForeground(Theme.ACCENT);
+        title.add(codeTitle);
+        JLabel instruction = createLabel("Edit the template, then select Submit answer.");
+        instruction.setForeground(Theme.TEXT_MUTED);
+        return createAdaptiveRow(title, instruction, 0);
+    }
+
+    // The same two components move between an inline row and a stack on resize.
+    private JPanel createAdaptiveRow(JComponent first, JComponent second, int minimumTextWidth) {
+        JPanel row = new JPanel(new BorderLayout(Theme.CODE_CONTENT_GAP, Theme.CODE_CONTENT_GAP)) {
+            private boolean stacked;
+
+            private boolean shouldStack() {
+                int firstWidth = Math.max(minimumTextWidth, first.getPreferredSize().width);
+                return getWidth() > 0 && getWidth() < firstWidth + second.getPreferredSize().width
+                        + Theme.CODE_CONTENT_GAP;
+            }
+
+            @Override
+            public Dimension getPreferredSize() {
+                Dimension left = first.getPreferredSize();
+                Dimension right = second.getPreferredSize();
+                return shouldStack()
+                        ? new Dimension(Math.max(left.width, right.width), left.height + right.height + Theme.CODE_CONTENT_GAP)
+                        : new Dimension(left.width + right.width + Theme.CODE_CONTENT_GAP, Math.max(left.height, right.height));
+            }
+
+            @Override
+            public void doLayout() {
+                boolean next = shouldStack();
+                if (stacked != next) {
+                    stacked = next;
+                    add(second, stacked ? BorderLayout.SOUTH : BorderLayout.EAST);
+                    revalidate();
+                }
+                super.doLayout();
+            }
+        };
+        row.setOpaque(false);
+        row.add(first, BorderLayout.CENTER);
+        row.add(second, BorderLayout.EAST);
+        row.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) { row.revalidate(); }
+        });
+        return row;
+    }
+
+    private JScrollPane createRequirements(String text) {
+        JTextArea requirements = new JTextArea(text);
+        requirements.setFont(Theme.FONT_BODY);
+        requirements.setForeground(Theme.TEXT_MUTED);
+        requirements.setOpaque(false);
+        requirements.setEditable(false);
+        requirements.setFocusable(false);
+        requirements.setLineWrap(true);
+        requirements.setWrapStyleWord(true);
+        JScrollPane scroll = new JScrollPane(requirements,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER) {
+            @Override
+            public Dimension getPreferredSize() {
+                int height = wrappedTextHeight(requirements, getViewport().getExtentSize().width);
+                return new Dimension(Theme.CODE_FOOTER_TEXT_WIDTH,
+                        Math.min(Theme.CODE_REQUIREMENTS_MAX_HEIGHT, height));
+            }
+        };
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getViewport().addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) { scroll.revalidate(); }
+        });
+        return scroll;
+    }
+
+    private int wrappedTextHeight(JTextComponent text, int width) {
+        if (width <= 0) return text.getFontMetrics(text.getFont()).getHeight();
+        java.awt.Insets insets = text.getInsets();
+        View view = text.getUI().getRootView(text);
+        view.setSize(Math.max(1, width - insets.left - insets.right), Integer.MAX_VALUE);
+        return (int) Math.ceil(view.getPreferredSpan(View.Y_AXIS)) + insets.top + insets.bottom;
+    }
+
     // One line of immediate feedback: the live consecutive-correct streak plus,
     // right after a resolved answer, the points that answer just earned.
     private void refreshJoltLabel(int streak, int lastPoints) {
@@ -303,6 +473,7 @@ public class QuestionScreen extends Screen {
                     Theme.ACCENT.getRGB() & 0xFFFFFF, text.substring("JAVA".length()));
         }
         joltMessageLabel.setText(text);
+        updateJoltLayout();
     }
 
     // Battle-side meta display: names the enemy and refreshes the power-up row
@@ -348,6 +519,7 @@ public class QuestionScreen extends Screen {
         enemyNameLabel.repaint();
         powerUpRow.revalidate();
         powerUpRow.repaint();
+        battleArea.revalidate();
     }
 
     // Hides the choices a Hint removed, matched against the raw choice values
@@ -379,6 +551,7 @@ public class QuestionScreen extends Screen {
     // Writes a power-up result message into the existing feedback line.
     public void showCountdown(int seconds, boolean frozen) {
         countdownLabel.setText("TIME: " + seconds + " s" + (frozen ? " (frozen)" : ""));
+        if (codingLayout) updateJoltLayout();
     }
 
 
@@ -387,6 +560,7 @@ public class QuestionScreen extends Screen {
         countdownLabel.setText(
                 "PRACTICE QUESTION - NO TIMER"
         );
+        if (codingLayout) updateJoltLayout();
 
         }
 
@@ -406,6 +580,9 @@ public class QuestionScreen extends Screen {
     public void showPowerUpNotice(String message) {
         feedbackLabel.setHorizontalAlignment(SwingConstants.CENTER);
         feedbackLabel.setText(message == null || message.isBlank() ? " " : message);
+        feedbackLabel.setVisible(!codingLayout || !feedbackLabel.getText().isBlank());
+        actionRow.revalidate();
+        actionRow.repaint();
     }
 
     public void showQuestion(
@@ -444,16 +621,21 @@ public class QuestionScreen extends Screen {
         choiceButtons = List.of();
         installQuizShortcut();
         choiceValues = List.of();
+        configureQuestionLayout(question.getInputMode() == InputMode.MULTI_LINE);
+        answerHeading.setText("ANSWER");
         feedbackLabel.setText(" ");
+        feedbackLabel.setVisible(!codingLayout);
         feedbackLabel.setHorizontalAlignment(SwingConstants.CENTER);
         nextButton.setVisible(false);
         submitButton.setVisible(true);
+        submitButton.setEnabled(true);
         answerContent.add(createAnswerEditor(question), BorderLayout.CENTER);
-        answerContent.add(answerHeading, BorderLayout.NORTH);
+        answerContent.add(codingLayout ? createCodingHeader() : answerHeading, BorderLayout.NORTH);
         actionRow.add(feedbackLabel, BorderLayout.NORTH);
-        actionRow.add(createCenteredButton(submitButton), BorderLayout.CENTER);
+        if (!codingLayout) actionRow.add(createCenteredButton(submitButton), BorderLayout.CENTER);
         answerContent.add(actionRow, BorderLayout.SOUTH);
-        answerPanel.setBorder(BorderFactory.createEmptyBorder(Theme.GAP_L, Theme.GAP_L, Theme.GAP_L, Theme.GAP_L));
+        revalidate();
+        repaint();
         answerContent.revalidate();
         answerContent.repaint();
     }
@@ -831,31 +1013,10 @@ private JPanel createIdentificationEditor() {
 private JPanel createCodeEditor(Question question) {
 
     JPanel editor = new JPanel(
-            new BorderLayout(0, Theme.GAP_M)
+            new BorderLayout()
     );
 
     editor.setOpaque(false);
-
-    // =====================================
-    // EDITOR HEADER
-    // =====================================
-
-    JPanel toolbar = new JPanel(new BorderLayout());
-    toolbar.setOpaque(false);
-
-    JLabel title = createLabel("JAVA CODE EDITOR");
-    title.setForeground(Theme.ACCENT);
-
-    JLabel instruction = createLabel(
-            "Edit the template, then select Submit answer."
-    );
-
-    instruction.setForeground(Theme.TEXT_MUTED);
-
-    toolbar.add(title, BorderLayout.WEST);
-    toolbar.add(instruction, BorderLayout.EAST);
-
-    editor.add(toolbar, BorderLayout.NORTH);
 
     // =====================================
     // MAIN CODE EDITOR
@@ -879,16 +1040,17 @@ private JPanel createCodeEditor(Question question) {
 
     codeArea.setBorder(
             BorderFactory.createEmptyBorder(
-                    Theme.GAP_M,
-                    Theme.GAP_M,
-                    Theme.GAP_M,
-                    Theme.GAP_M
+                    Theme.CODE_EDITOR_PADDING,
+                    Theme.CODE_EDITOR_PADDING,
+                    Theme.CODE_EDITOR_PADDING,
+                    Theme.CODE_EDITOR_PADDING
             )
     );
 
     // Preserve Java code indentation
     codeArea.setLineWrap(false);
     codeArea.setTabSize(4);
+    codeArea.setCaretPosition(0);
 
     // =====================================
     // LINE NUMBER GUTTER
@@ -912,18 +1074,19 @@ private JPanel createCodeEditor(Question question) {
                             Theme.INSET_BORDER
                     ),
                     BorderFactory.createEmptyBorder(
-                            Theme.GAP_M,
+                            Theme.CODE_EDITOR_PADDING,
                             Theme.GAP_S,
-                            Theme.GAP_M,
+                            Theme.CODE_EDITOR_PADDING,
                             Theme.GAP_S
                     )
             )
     );
 
     // Update line numbers when code changes
+    JavaCodeEditor currentEditor = codeArea;
     Runnable refreshLineNumbers = () -> {
 
-        int lineCount = codeArea.getLineCount();
+        int lineCount = currentEditor.getLineCount();
 
         StringBuilder numbers = new StringBuilder();
 
@@ -963,7 +1126,7 @@ private JPanel createCodeEditor(Question question) {
                 @Override
                 public void changedUpdate(
                         javax.swing.event.DocumentEvent e) {
-                    refresh();
+                    // Syntax highlighting does not change the line count.
                 }
             }
     );
@@ -1006,7 +1169,7 @@ private JPanel createCodeEditor(Question question) {
 
     if (!question.getRequiredConcepts().isEmpty()) {
 
-        hints.append("    |    Required: ")
+        hints.append("\nRequired: ")
                 .append(String.join(
                         ", ",
                         question.getRequiredConcepts()
@@ -1015,22 +1178,18 @@ private JPanel createCodeEditor(Question question) {
 
     if (!question.getRequiredImports().isEmpty()) {
 
-        hints.append("    |    Imports: ")
+        hints.append("\nImports: ")
                 .append(String.join(
                         ", ",
                         question.getRequiredImports()
                 ));
     }
 
-    JLabel requirements = createLabel(
-            "<html>"
-                    + escapeHtml(hints.toString())
-                    + "</html>"
-    );
-
-    requirements.setForeground(Theme.TEXT_MUTED);
-
-    editor.add(requirements, BorderLayout.SOUTH);
+    JPanel submit = new JPanel(new BorderLayout());
+    submit.setOpaque(false);
+    submit.add(submitButton, BorderLayout.SOUTH);
+    actionRow.add(createAdaptiveRow(createRequirements(hints.toString()), submit,
+            Theme.CODE_FOOTER_TEXT_WIDTH), BorderLayout.CENTER);
 
     return editor;
 }
@@ -1087,6 +1246,7 @@ private JPanel createCodeEditor(Question question) {
             int quizScore,
             int streak,
             int lastPoints) {
+        configureQuestionLayout(false);
         // Reactions use the team's three Aseprite drawings for each character.
         // Correct answer: player celebrates; enemy takes damage.
         // Wrong answer: player takes damage; enemy celebrates.
@@ -1307,6 +1467,8 @@ private JPanel createCodeEditor(Question question) {
     }
 
     public void showLessonResult(GameSession session, boolean passed) {
+        configureQuestionLayout(false);
+        answerHeading.setText("ANSWER");
         answerContent.removeAll();
         String result = "LESSON " + (passed ? "COMPLETE!" : "OVER")
                 + "\n\nTopic: " + session.getTopic().getLabel()

@@ -11,7 +11,7 @@ if errorlevel 1 (
 
 if not exist out mkdir out
 echo Compiling JavaJolt and its tests...
-javac -encoding UTF-8 -d out -sourcepath src src\edu\batstateu\javajolt\GameApplication.java src\edu\batstateu\javajolt\preview\MechanicsCheck.java tests\ProgressConsistencyCheck.java tests\ContentCoverageCheck.java tests\TutorialLogicCheck.java tests\JoltSoundRulesCheck.java tests\SwingTimerFlowCheck.java tests\SwingNavigationSmokeCheck.java tests\EnemyArtworkIntegrationCheck.java tests\AchievementBadgeIntegrationCheck.java tests\SettingsIntegrationCheck.java tests\IsolatedPreferencesFactory.java tests\MusicIntegrationCheck.java tests\MusicNavigationCheck.java tests\DashboardRefinementCheck.java tests\CountdownSoundCheck.java tests\JingleDuckingCheck.java
+javac -encoding UTF-8 -d out -sourcepath src src\edu\batstateu\javajolt\GameApplication.java src\edu\batstateu\javajolt\preview\MechanicsCheck.java tests\ProgressConsistencyCheck.java tests\ContentCoverageCheck.java tests\TutorialLogicCheck.java tests\JoltSoundRulesCheck.java tests\SwingTimerFlowCheck.java tests\SwingNavigationSmokeCheck.java tests\EnemyArtworkIntegrationCheck.java tests\AchievementBadgeIntegrationCheck.java tests\SettingsIntegrationCheck.java tests\IsolatedPreferencesFactory.java tests\MusicIntegrationCheck.java tests\MusicNavigationCheck.java tests\DashboardRefinementCheck.java tests\CountdownSoundCheck.java tests\JingleDuckingCheck.java tests\QuizLayoutCheck.java tests\QuizStagePreviewCheck.java
 if errorlevel 1 goto failed
 
 echo.
@@ -87,6 +87,16 @@ if errorlevel 1 goto failed
 echo.
 echo ==== Perfect jingle and music ducking ====
 java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out edu.batstateu.javajolt.ui.swing.JingleDuckingCheck
+if errorlevel 1 goto failed
+
+echo.
+echo ==== Adaptive quiz layout and editor usability ====
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out QuizLayoutCheck
+if errorlevel 1 goto failed
+
+echo.
+echo ==== Coding layouts through StagePreview ====
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out QuizStagePreviewCheck
 if errorlevel 1 goto failed
 
 echo ALL JAVAJOLT TEST SUITES PASSED

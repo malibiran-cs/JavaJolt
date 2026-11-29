@@ -4,6 +4,9 @@ package edu.batstateu.javajolt.ui.swing.component;
 import edu.batstateu.javajolt.ui.swing.Theme;
 
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FontMetrics;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.regex.Matcher;
@@ -51,11 +54,19 @@ public class JavaCodeEditor extends JTextPane {
 
     private boolean lineWrap = false;
     private int tabSize = 4;
+    private final int visibleRows;
+    private final int visibleColumns;
 
     public JavaCodeEditor(
             String text,
             int rows,
             int columns) {
+
+        if (rows < 1 || columns < 1) {
+            throw new IllegalArgumentException("Editor rows and columns must be positive");
+        }
+        visibleRows = rows;
+        visibleColumns = columns;
 
         setFont(Theme.FONT_CODE);
         setBackground(Theme.INSET);
@@ -86,6 +97,15 @@ public class JavaCodeEditor extends JTextPane {
         );
 
         scheduleHighlight();
+    }
+
+    @Override
+    public Dimension getPreferredScrollableViewportSize() {
+        FontMetrics metrics = getFontMetrics(getFont());
+        Insets padding = getInsets();
+        // The scroll pane adds its own border, gutter and scrollbars.
+        return new Dimension(visibleColumns * metrics.charWidth('m') + padding.left + padding.right,
+                visibleRows * metrics.getHeight() + padding.top + padding.bottom);
     }
 
     private static SimpleAttributeSet color(Color value) {
