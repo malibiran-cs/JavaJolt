@@ -13,8 +13,11 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
+import javax.sound.sampled.LineEvent;
+import javax.sound.sampled.LineListener;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
+import javax.swing.SwingUtilities;
 
 public final class UiSounds {
     private static final String CLASSPATH_ROOT = "/edu/batstateu/javajolt/ui/swing/assets/sfx/";
@@ -114,6 +117,28 @@ private static void applyVolume(
 
     public static void play(SoundEffect effect) {
         playFrom(effect, 0);
+    }
+
+    // The returned action detaches the observer; it does not stop a shared SFX clip.
+    public static Runnable play(SoundEffect effect, Consumer<Boolean> playingChanged) {
+        return play(effect, CLIPS.get(effect), playingChanged);
+    }
+
+    static Runnable play(SoundEffect effect, Clip clip, Consumer<Boolean> playingChanged) {
+        if (clip == null || !isSoundEnabled(effect)) return () -> {};
+        PlaybackObserver observer = new PlaybackObserver(clip, playingChanged);
+        try {
+            clip.stop();
+            applyVolume(effect, clip);
+            clip.setFramePosition(0);
+            clip.addLineListener(observer);
+            clip.start();
+            return observer::cancel;
+        } catch (RuntimeException e) {
+            observer.cancel();
+            markUnavailable(effect, clip, e);
+            return () -> {};
+        }
     }
 
 public static void playFrom(
@@ -222,5 +247,35 @@ public static void loop(SoundEffect effect) {
             }
         }
         System.err.println("Sound " + effect + " unavailable: " + cause);
+    }
+
+    private static final class PlaybackObserver implements LineListener {
+        private final Clip clip;
+        private final Consumer<Boolean> playingChanged;
+        private boolean started;
+        private boolean finished;
+
+        private PlaybackObserver(Clip clip, Consumer<Boolean> playingChanged) {
+            this.clip = clip;
+            this.playingChanged = playingChanged;
+        }
+
+        @Override
+        public synchronized void update(LineEvent event) {
+            if (finished) return;
+            if (event.getType() == LineEvent.Type.START && !started) {
+                started = true;
+                SwingUtilities.invokeLater(() -> playingChanged.accept(true));
+            } else if (event.getType() == LineEvent.Type.STOP || event.getType() == LineEvent.Type.CLOSE) {
+                cancel();
+            }
+        }
+
+        private synchronized void cancel() {
+            if (finished) return;
+            finished = true;
+            clip.removeLineListener(this);
+            if (started) SwingUtilities.invokeLater(() -> playingChanged.accept(false));
+        }
     }
 }

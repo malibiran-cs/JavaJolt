@@ -39,9 +39,9 @@ public class CountdownSoundCheck {
     private static int checks;
 
     public static void main(String[] args) throws Exception {
-        float[] expected = {1.0f, 0.4f, 0.65f, 0.65f, 1.0f, 0.8f, 0.9f, 0.5f, 0.75f};
+        float[] expected = {1.0f, 0.4f, 0.65f, 0.65f, 1.0f, 0.8f, 0.9f, 1.5f, 0.5f, 0.75f};
         for (SoundEffect effect : SoundEffect.values()) {
-            check(effect.getVolume() == expected[effect.ordinal()], "Only countdown base changes: " + effect);
+            check(effect.getVolume() == expected[effect.ordinal()], "Expected effect base gain: " + effect);
         }
         check(SoundEffect.TIMER_COUNTDOWN.getVolume() * 0.5f == 0.375f, "Countdown base at master 50");
         if (args.length == 1 && args[0].equals("--probe-audio")) probeAudio();

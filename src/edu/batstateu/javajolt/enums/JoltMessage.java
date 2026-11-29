@@ -24,10 +24,15 @@ public enum JoltMessage {
     }
 
     public static JoltMessage afterAnswer(int streakBefore, int streakAfter, int totalQuestions) {
+        return afterAnswer(streakBefore, streakAfter, totalQuestions, false);
+    }
+
+    public static JoltMessage afterAnswer(int streakBefore, int streakAfter, int totalQuestions,
+            boolean hadTimeout) {
         if (streakAfter == 0) {
             return streakBefore >= SHORT_CIRCUIT_MIN_STREAK ? SHORT_CIRCUIT : NONE;
         }
-        if (streakAfter == totalQuestions && streakAfter >= SPARK_STREAK) {
+        if (!hadTimeout && streakAfter == totalQuestions && streakAfter >= SPARK_STREAK) {
             return JAVAJOLT;
         }
         if (streakAfter >= SURGE_STREAK) {

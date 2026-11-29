@@ -77,6 +77,8 @@ public class MainWindow extends JFrame {
     private boolean lessonResultRecorded;
     private final LessonService lessonService;
     private final MusicPlayer musicPlayer;
+    private final MusicDucking musicDucking;
+    private Runnable detachJingle = () -> {};
     private final Runnable audioChanged = this::refreshMusicSettings;
     private boolean musicDisposed;
     private TextbookScreen textbookScreen;
@@ -142,6 +144,7 @@ public class MainWindow extends JFrame {
             LessonService lessonService) {
             super("JavaJolt");
         this.musicPlayer = musicPlayer;
+        this.musicDucking = new MusicDucking(musicPlayer::setDuckingGain);
         this.lessonService = lessonService;
         refreshMusicSettings();
         AppSettings.addAudioListener(audioChanged);
@@ -588,7 +591,7 @@ private void confirmExit() {
                         session.getLastPoints()
                 );
                 questionScreen.showJoltMessage(session.getLastJoltMessage());
-                JoltSounds.onAnswerResolved(messageBefore, session.getLastJoltMessage());
+                JoltSounds.onAnswerResolved(messageBefore, session.getLastJoltMessage(), MainWindow.this::playJoltSound);
                 if (session.getLastJoltMessage() == JoltMessage.JAVAJOLT) {
                     perfectShownAt = System.nanoTime();
                 }
@@ -964,6 +967,8 @@ private void confirmExit() {
     public void dispose() {
         musicDisposed = true;
         AppSettings.removeAudioListener(audioChanged);
+        detachJingle.run();
+        musicDucking.close();
         musicPlayer.close();
         if (tutorialRunning) clearTutorial();
         stopCountdown();
@@ -1160,6 +1165,15 @@ public void setTitleStartDestination(ScreenId destination) {
         questionActive = false;
         remainingSeconds = 0;
         lessonResultRecorded = false;
+    }
+
+    private void playJoltSound(SoundEffect effect) {
+        if (effect == SoundEffect.JOLT_JAVAJOLT) {
+            detachJingle.run();
+            detachJingle = UiSounds.play(effect, musicDucking::setJinglePlaying);
+        } else {
+            UiSounds.play(effect);
+        }
     }
 
     private void refreshMusicSettings() {

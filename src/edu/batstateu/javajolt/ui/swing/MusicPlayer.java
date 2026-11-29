@@ -15,6 +15,7 @@ public final class MusicPlayer implements AutoCloseable {
     private boolean enabled = true;
     private int masterVolume = 100;
     private int musicVolume = 100;
+    private float duckingGain = 1.0f;
     private long sceneVersion;
     private long revision;
     private boolean scheduled;
@@ -72,6 +73,17 @@ public final class MusicPlayer implements AutoCloseable {
                 * (clamp(music) / 100.0f);
     }
 
+    public void setDuckingGain(float gain) {
+        if (!Float.isFinite(gain)) throw new IllegalArgumentException("Ducking gain must be finite");
+        float clamped = Math.max(0, Math.min(1, gain));
+        synchronized (requests) {
+            if (disposed || duckingGain == clamped) return;
+            duckingGain = clamped;
+            revision++;
+            schedule();
+        }
+    }
+
     private static int clamp(int percent) {
         return Math.max(0, Math.min(100, percent));
     }
@@ -100,7 +112,8 @@ public final class MusicPlayer implements AutoCloseable {
     }
 
     private Snapshot snapshot() {
-        float gain = enabled && !disposed ? effectiveGain(desired, masterVolume, musicVolume) : 0;
+        float gain = enabled && !disposed
+                ? effectiveGain(desired, masterVolume, musicVolume) * duckingGain : 0;
         return new Snapshot(desired, gain, sceneVersion, revision, disposed);
     }
 

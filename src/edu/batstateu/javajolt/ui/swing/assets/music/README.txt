@@ -48,7 +48,11 @@ TUNING AND SETTINGS
 MusicTrack.java is the sole track base-gain location: every entry is 1.0f.
 Keep these values at unity unless the owner approves different tuning.
 AppSettings stores musicEnabled=true and musicVolume=100 by default, independently
-from SFX. Master affects both. Music amplitude = base * master/100 * music/100.
+from SFX. Master affects both. Music amplitude = base * master/100 * music/100
+* transient ducking gain (normally 1.0). While the perfect JavaJolt jingle plays,
+MusicDucking fades that gain to 0.45 in 120 ms and back to 1.0 in 350 ms after
+actual playback ends or stops. Ducking follows scene switches without restarting
+the current track, preserves mute/volume settings, and never writes preferences.
 JavaSoundMusicBackend converts positive amplitude with 20*log10(amplitude),
 clamped to the mixer range. Zero is stopped, not minimum-dB playback.
 Without MASTER_GAIN, original unity playback is allowed; non-unity playback
