@@ -7,16 +7,19 @@ import edu.batstateu.javajolt.ui.swing.AppSettings;
 import edu.batstateu.javajolt.ui.swing.MainWindow;
 import edu.batstateu.javajolt.ui.swing.ScreenId;
 import edu.batstateu.javajolt.ui.swing.component.JavaCodeEditor;
+import edu.batstateu.javajolt.ui.swing.screen.QuestionScreen;
 import edu.batstateu.javajolt.types.IdentificationQuestion;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
+import java.awt.event.ActionEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
 import javax.swing.JDialog;
@@ -25,6 +28,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.JTextPane;
+import javax.swing.JLabel;
+import javax.swing.text.DefaultEditorKit;
 import javax.swing.SwingUtilities;
 
 /** Exercises the shipped StagePreview launcher; all saves go to PreviewSandbox. */
@@ -33,6 +38,9 @@ public class QuizStagePreviewCheck {
     private static final QuestionBank ANSWER_KEY = new QuestionBank();
 
     public static void main(String[] args) throws Exception {
+        AtomicReference<Throwable> uiFailure = new AtomicReference<>();
+        Thread.UncaughtExceptionHandler previousHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, failure) -> uiFailure.compareAndSet(null, failure));
         Path captures = args.length > 0 ? Path.of(args[0]) : null;
         if (captures != null) Files.createDirectories(captures);
         int oldMaster = AppSettings.getMasterVolume();
@@ -50,7 +58,7 @@ public class QuizStagePreviewCheck {
                             ? AppSettings.ThemeMode.LIGHT : AppSettings.ThemeMode.DARK);
                     button(titled("JavaJolt dev: difficulty switcher"), difficulty.getLabel()).doClick(0);
                 });
-                for (Topic topic : new Topic[]{Topic.ARRAYS, Topic.EXCEPTION_HANDLING, Topic.OOP}) {
+                for (Topic topic : new Topic[]{Topic.DECISIONS, Topic.LOOPS, Topic.ARRAYS, Topic.EXCEPTION_HANDLING, Topic.OOP}) {
                     openCoding(topic, difficulty);
                     onEdt(() -> {
                         MainWindow window = current();
@@ -64,6 +72,7 @@ public class QuizStagePreviewCheck {
                                 + scroll.getViewport().getHeight());
                         if (captures != null) capture(window, captures.resolve("preview-" + difficulty + "-" + topic + ".png"));
                     });
+                    checkEditingDuringQuiz();
                 }
             }
             onEdt(() -> {
@@ -72,11 +81,13 @@ public class QuizStagePreviewCheck {
             StagePreview.main(new String[]{"beginner", "--xp=0"});
             await(() -> current() != null);
             openCoding(Topic.ARRAYS, Difficulty.BEGINNER);
+            checkEditingDuringQuiz();
             onEdt(() -> {
                 check(!button(current(), "Hint").isShowing() && !button(current(), "Shield").isShowing(),
                         "Low-level preview has no power-up row");
                 check(find(current(), JavaCodeEditor.class) != null, "Low-level preview retains the coding editor");
             });
+            if (uiFailure.get() != null) throw new AssertionError("Uncaught Swing exception during preview", uiFailure.get());
             System.out.println("ALL QUIZ STAGE PREVIEW CHECKS PASSED (" + checks + ")");
         } finally {
             onEdt(() -> {
@@ -84,6 +95,7 @@ public class QuizStagePreviewCheck {
                 AppSettings.setMasterVolume(oldMaster);
                 AppSettings.setThemeMode(oldTheme);
             });
+            Thread.setDefaultUncaughtExceptionHandler(previousHandler);
         }
     }
 
@@ -132,6 +144,64 @@ public class QuizStagePreviewCheck {
             check(selected[0], "Select the actual correct shuffled choice");
         }
         button(window, "Submit answer").doClick(0);
+    }
+
+    private static void checkEditingDuringQuiz() throws Exception {
+        JavaCodeEditor[] originalEditor = {null};
+        String[] originalText = {null};
+        int[] beforeSeconds = {0};
+        onEdt(() -> {
+            originalEditor[0] = find(current(), JavaCodeEditor.class);
+            originalText[0] = documentText(originalEditor[0]);
+            beforeSeconds[0] = countdown(current());
+            originalEditor[0].selectAll();
+            originalEditor[0].replaceSelection("    if (score >= 60) {}");
+            originalEditor[0].setCaretPosition(documentText(originalEditor[0]).indexOf('{') + 1);
+            originalEditor[0].getActionMap().get(DefaultEditorKit.insertBreakAction)
+                    .actionPerformed(new ActionEvent(originalEditor[0], 0, "Enter"));
+            find(current(), QuestionScreen.class).showPowerUpNotice("Editor check: code and history remain active.");
+        });
+        Thread.sleep(1200);
+        onEdt(() -> {
+            JavaCodeEditor editor = find(current(), JavaCodeEditor.class);
+            check(editor == originalEditor[0] && documentText(editor).contains("\n        \n"),
+                    "Smart Enter works in the real timed quiz and notices preserve the editor");
+            check(countdown(current()) < beforeSeconds[0], "Quiz timer keeps counting during editor operations");
+            editor.getActionMap().get("undo-code").actionPerformed(new ActionEvent(editor, 0, "undo"));
+        });
+        onEdt(() -> {});
+        onEdt(() -> {
+            JavaCodeEditor editor = originalEditor[0];
+            editor.getActionMap().get("undo-code").actionPerformed(new ActionEvent(editor, 0, "undo"));
+            check(documentText(editor).equals(originalText[0]), "Real quiz undo restores the original template after notices");
+            find(current(), QuestionScreen.class).showPowerUpNotice(null);
+        });
+        onEdt(() -> current().validate());
+        onEdt(() -> {
+            JavaCodeEditor editor = originalEditor[0];
+            try {
+                check(editor.modelToView2D(0) != null && editor.modelToView2D(editor.getDocument().getLength()) != null,
+                        "Original template remains drawable after compound undo");
+            } catch (javax.swing.text.BadLocationException e) {
+                throw new AssertionError("Restored template has an invalid Swing text view", e);
+            }
+        });
+    }
+
+    private static String documentText(JavaCodeEditor editor) {
+        try { return editor.getDocument().getText(0, editor.getDocument().getLength()); }
+        catch (javax.swing.text.BadLocationException e) { throw new AssertionError(e); }
+    }
+
+    private static int countdown(Component root) {
+        if (root instanceof JLabel label && root.isShowing() && label.getText() != null && label.getText().startsWith("TIME: ")) {
+            return Integer.parseInt(label.getText().split(" ")[1]);
+        }
+        if (root instanceof Container container) for (Component child : container.getComponents()) {
+            int seconds = countdown(child);
+            if (seconds >= 0) return seconds;
+        }
+        return -1;
     }
 
     private static void selectChoice(Component root, String expected, boolean[] selected) {

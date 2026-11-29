@@ -41,6 +41,8 @@ public final class Theme {
 
         public static Color TEXT = new Color(0xEEF0F4);
         public static Color TEXT_MUTED = new Color(0x8B919E);
+        public static Color CODE_CURRENT_LINE = new Color(0x33373E);
+        public static Color CODE_MATCHING_BRACKET = new Color(0x5D4A36);
         public static final Color TEXT_ON_ACCENT = new Color(0x17181C);
 
         public static final Color JOLT_SPARK = new Color(0xFFC53D);
@@ -106,7 +108,9 @@ public final class Theme {
         SECONDARY_HOVER,
         SECONDARY_PRESSED,
         TEXT,
-        TEXT_MUTED
+        TEXT_MUTED,
+        CODE_CURRENT_LINE,
+        CODE_MATCHING_BRACKET
     };
 }
 
@@ -166,6 +170,8 @@ private static void refreshComponent(
 
         TEXT = new Color(0x22252B);
         TEXT_MUTED = new Color(0x626978);
+        CODE_CURRENT_LINE = new Color(0xDDE3EC);
+        CODE_MATCHING_BRACKET = new Color(0xFFE0BD);
         }
 
         private static void applyDarkTheme() {
@@ -180,6 +186,8 @@ private static void refreshComponent(
 
         TEXT = new Color(0xEEF0F4);
         TEXT_MUTED = new Color(0x8B919E);
+        CODE_CURRENT_LINE = new Color(0x33373E);
+        CODE_MATCHING_BRACKET = new Color(0x5D4A36);
         }
 
     // Fonts
