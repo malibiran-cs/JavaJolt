@@ -64,3 +64,19 @@ Open SoundEffect.java and find the line marked "VOLUME TUNING".
 Each effect has its own number:
   0.0 = mute, 1.0 = the file's original loudness, above 1.0 = boost.
 Save, then recompile or rerun with RUN_JAVAJOLT.bat.
+
+COUNTDOWN TUNING (OST PHASE 2)
+------------------------------
+SoundEffect.TIMER_COUNTDOWN("timer/timer_countdown_3.wav", 0.75f) is the exact
+base-amplitude setting. At master 100 the amplitude is 0.75 (about -2.50 dB);
+at master 50 it is 0.375. The WAV and every other effect are unchanged.
+This is linear amplitude, not a guaranteed perceived-loudness percentage.
+Recompile/rerun after changing the enum. Further tuning requires owner review.
+
+The existing master, SFX and countdown toggles still gate playback; music
+preferences do not gate SFX. MainWindow's warning lead remains 3000 ms, with
+unchanged playFrom offsets and stop behavior on submission/navigation/Time Stop.
+RUN_TESTS.bat includes CountdownSoundCheck. Its optional --probe-audio mode also
+checks actual Java Sound gain/gates and final-three-second timing with temporary
+Swing/save fixtures; use isolated test preferences as shown in the Phase 2 report.
+Listen over topic music on Windows to approve the final balance.

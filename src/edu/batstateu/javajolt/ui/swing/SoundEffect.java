@@ -14,7 +14,7 @@ public enum SoundEffect {
     JOLT_SURGE("jolt/jolt_surge.wav", 0.9f),
     JOLT_SHORT_CIRCUIT("jolt/jolt_short_circuit.wav", 0.5f),
 
-    TIMER_COUNTDOWN("timer/timer_countdown_3.wav", 1.0f);
+    TIMER_COUNTDOWN("timer/timer_countdown_3.wav", 0.75f);
 
 
     private final String resourcePath;

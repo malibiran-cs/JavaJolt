@@ -196,6 +196,8 @@ private static void refreshComponent(
     public static final Font FONT_BUTTON =
             new Font(Font.SANS_SERIF, Font.BOLD, 16);
 
+    public static final Font FONT_BUTTON_COMPACT = FONT_BUTTON.deriveFont(14f);
+
     public static final Font FONT_CODE =
             new Font(Font.MONOSPACED, Font.PLAIN, 14);
 

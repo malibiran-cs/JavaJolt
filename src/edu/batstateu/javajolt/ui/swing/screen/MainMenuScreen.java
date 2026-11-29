@@ -15,9 +15,22 @@ import edu.batstateu.javajolt.enums.Topic;
 import edu.batstateu.javajolt.enums.Difficulty;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Cursor;
+import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.HierarchyEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import javax.swing.AbstractAction;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JProgressBar;
@@ -26,6 +39,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class MainMenuScreen extends Screen {
+    private static final int MASCOT_REACTION_MILLIS = 1700;
+    private final MascotView mascot = new MascotView();
+    private final Timer mascotReaction = new Timer(MASCOT_REACTION_MILLIS, event -> resetMascot());
     private final JLabel expLabel = createLabel("EXP: --");
     private final JLabel levelLabel = createLabel("LEVEL: --");
 
@@ -283,8 +299,7 @@ public class MainMenuScreen extends Screen {
                 new Dimension(136, 170)
         );
 
-        MascotView mascot = new MascotView();
-
+        configureMascotReaction();
         mascot.showIdle();
 
         character.add(
@@ -369,6 +384,46 @@ public class MainMenuScreen extends Screen {
         return header;
     }
 
+
+    private void configureMascotReaction() {
+        mascotReaction.setRepeats(false);
+        mascot.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        mascot.setFocusable(true);
+        mascot.setToolTipText("Make Jolty happy (Space or Enter)");
+        mascot.getAccessibleContext().setAccessibleName("Jolty - happy reaction");
+        mascot.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event)) showMascotReaction();
+            }
+        });
+        mascot.getInputMap(JComponent.WHEN_FOCUSED).put(
+                KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "jolty-happy");
+        mascot.getInputMap(JComponent.WHEN_FOCUSED).put(
+                KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "jolty-happy");
+        mascot.getActionMap().put("jolty-happy", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                showMascotReaction();
+            }
+        });
+        mascot.addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0
+                    && !mascot.isShowing()) resetMascot();
+        });
+    }
+
+    private void showMascotReaction() {
+        if (!mascot.isShowing()) return;
+        mascot.requestFocusInWindow();
+        mascot.showCorrect();
+        mascotReaction.restart();
+    }
+
+    private void resetMascot() {
+        mascotReaction.stop();
+        mascot.showIdle();
+    }
 
 private RoundedPanel createMissionCard() {
 
@@ -721,7 +776,7 @@ private RoundedPanel createMissionCard() {
 
     // Main navigation card
     RoundedPanel panel = new RoundedPanel(
-            new BorderLayout(0, Theme.GAP_M)
+            new BorderLayout(0, Theme.GAP_S / 2)
     );
 
     panel.setBorder(
@@ -799,13 +854,9 @@ private RoundedPanel createMissionCard() {
                     ButtonStyle.DANGER
             );
 
-    // Keep the extra action row within the existing menu card using Theme spacing.
-    for (RoundedButton button : new RoundedButton[] {
-            progressButton, saveButton, achievementsButton, tutorialButton,
-            settingsButton, exitButton}) {
-        button.setBorder(BorderFactory.createEmptyBorder(
-                Theme.GAP_S, Theme.GAP_L, Theme.GAP_S, Theme.GAP_L));
-    }
+    RoundedButton[] supportingButtons = {
+            progressButton, saveButton, achievementsButton,
+            tutorialButton, settingsButton, exitButton};
 
     // Preserve existing button functionality
     lessonsButton.addActionListener(
@@ -834,10 +885,6 @@ private RoundedPanel createMissionCard() {
     );
     buttons.setOpaque(false);
 
-    lessonsButton.setPreferredSize(
-            new Dimension(320, lessonsButton.getPreferredSize().height)
-    );
-
     buttons.add(lessonsButton, BorderLayout.NORTH);
 
     // Supporting buttons
@@ -851,25 +898,55 @@ private RoundedPanel createMissionCard() {
     secondaryButtons.add(achievementsButton);
     secondaryButtons.add(tutorialButton);
     secondaryButtons.add(settingsButton);
+    secondaryButtons.add(exitButton);
 
     buttons.add(secondaryButtons, BorderLayout.CENTER);
-    buttons.add(exitButton, BorderLayout.SOUTH);
 
     JPanel holder = new JPanel(new GridBagLayout());
     holder.setOpaque(false);
 
     GridBagConstraints gbc = new GridBagConstraints();
     gbc.weightx = 1;
+    gbc.weighty = 1;
     gbc.fill = GridBagConstraints.HORIZONTAL;
-    gbc.anchor = GridBagConstraints.CENTER;
+    gbc.anchor = GridBagConstraints.SOUTH;
 
     holder.add(buttons, gbc);
+    holder.addComponentListener(new ComponentAdapter() {
+        @Override
+        public void componentResized(ComponentEvent event) {
+            fitMenuButtons(holder, buttons, lessonsButton, supportingButtons);
+        }
+    });
 
     panel.add(holder, BorderLayout.CENTER);
 
     return panel;
 }
 
+
+    private void fitMenuButtons(JPanel holder, JPanel buttons, RoundedButton lessons,
+            RoundedButton[] supporting) {
+        styleMenuButtons(lessons, supporting, false);
+        Dimension preferred = buttons.getPreferredSize();
+        if (holder.getWidth() < preferred.width || holder.getHeight() < preferred.height) {
+            styleMenuButtons(lessons, supporting, true);
+        }
+        holder.revalidate();
+    }
+
+    private void styleMenuButtons(RoundedButton lessons, RoundedButton[] supporting, boolean compact) {
+        int primaryPadding = compact ? Theme.GAP_S : Theme.GAP_M;
+        lessons.setBorder(BorderFactory.createEmptyBorder(
+                primaryPadding, Theme.GAP_L, primaryPadding, Theme.GAP_L));
+        int horizontalPadding = compact ? Theme.GAP_S / 2 : Theme.GAP_S;
+        int verticalPadding = compact ? Theme.GAP_S / 4 : Theme.GAP_S;
+        for (RoundedButton button : supporting) {
+            button.setFont(compact ? Theme.FONT_BUTTON_COMPACT : Theme.FONT_BUTTON);
+            button.setBorder(BorderFactory.createEmptyBorder(
+                    verticalPadding, horizontalPadding, verticalPadding, horizontalPadding));
+        }
+    }
 
     private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);

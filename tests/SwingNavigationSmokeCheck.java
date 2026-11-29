@@ -391,7 +391,7 @@ public class SwingNavigationSmokeCheck {
     private static void checkMenuLayout() {
         Rectangle bounds = new Rectangle(0, 0, window.getContentPane().getWidth(), window.getContentPane().getHeight());
         AbstractButton tutorialButton = findButton(window, "Tutorial");
-        for (String label : List.of("Explore Lessons", "View Progress", "Save Game", "Achievements", "Tutorial", "Exit Game")) {
+        for (String label : List.of("Explore Lessons", "View Progress", "Save Game", "Achievements", "Tutorial", "Settings", "Exit Game")) {
             AbstractButton button = findButton(window, label);
             Rectangle position = SwingUtilities.convertRectangle(button.getParent(), button.getBounds(), window.getContentPane());
             assertTrue(bounds.contains(position) && button.getHeight() >= button.getPreferredSize().height,
@@ -401,9 +401,12 @@ public class SwingNavigationSmokeCheck {
         }
         AbstractButton achievements = findButton(window, "Achievements");
         AbstractButton exit = findButton(window, "Exit Game");
+        AbstractButton settings = findButton(window, "Settings");
         assertTrue(tutorialButton.getWidth() == achievements.getWidth() && tutorialButton.getHeight() == achievements.getHeight()
-                        && exit.getWidth() == tutorialButton.getParent().getWidth(),
-                "secondary grid uses equal tiles with full-width Exit below");
+                        && exit.getParent() == tutorialButton.getParent() && exit.getParent().getComponentCount() == 6
+                        && exit.getWidth() == tutorialButton.getWidth() && exit.getHeight() == tutorialButton.getHeight()
+                        && exit.getY() == settings.getY() && exit.getX() > settings.getX(),
+                "secondary grid uses six equal tiles with Exit beside Settings");
     }
 
     private static Player restore(SaveData data) {
