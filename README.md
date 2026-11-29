@@ -269,3 +269,19 @@ The mascot and seven topic enemies now use the team's own Aseprite art in
 flash colors, and shake timing are shared across the UI; all original
 editable files are included. See [Character Art Integration](CHARACTER_ART_INTEGRATION.md)
 and the [sprite preview](art-source/CHARACTER_VARIANTS_PREVIEW.png).
+
+## Soundtrack and audio settings
+
+The Swing application plays the owner's nine original WAV tracks: Title across
+menus, tutorials and Results, Textbook while studying, and one theme per quiz topic.
+Settings provides separate Background music and Music volume controls. Master
+volume affects music and SFX; All sound effects affects SFX only. Console mode
+remains silent. Run the existing launcher from the project root for source assets;
+packaged builds must include the assets at their matching classpath paths.
+
+Track base gains remain `1.0f` in `ui/swing/MusicTrack.java`. Music uses one lazy
+Clip on a background worker, with pause/resume on mute and cleanup on window
+close. See `src/edu/batstateu/javajolt/ui/swing/assets/music/README.txt` for mapping,
+gain math and unavailable-mixer behavior. `RUN_TESTS.bat` includes music lifecycle
+and window-routing checks with isolated test preferences. Real-device listening
+and phase status are recorded in the OST Phase 1 change report.

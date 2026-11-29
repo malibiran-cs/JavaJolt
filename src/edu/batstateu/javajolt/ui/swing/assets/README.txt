@@ -66,3 +66,10 @@ CHARACTER_ART_INTEGRATION.md.
 
 Team-authored achievement badge PNGs: achievements/<achievement_enum_name_lowercase>.png
 Rendered by BadgeSlot in the gallery and dashboard.
+
+OWNER-COMPOSED MUSIC
+--------------------
+music/{title,textbook,variables,operators,decisions,loops,arrays,exception_handling,oop}.wav
+Nine unchanged PCM WAVs from the owner's JavaJolt OST.zip. MusicTrack and the
+window-scoped MusicPlayer own this independent category; these are not SFX.
+See music/README.txt for provenance, mapping, resource lookup, looping and gain.

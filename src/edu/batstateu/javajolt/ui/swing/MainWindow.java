@@ -75,7 +75,10 @@ public class MainWindow extends JFrame {
     private boolean countdownSoundStarted;
     private final MainMenuScreen mainMenuScreen;
     private boolean lessonResultRecorded;
-    private final LessonService lessonService = new LessonService();
+    private final LessonService lessonService;
+    private final MusicPlayer musicPlayer;
+    private final Runnable audioChanged = this::refreshMusicSettings;
+    private boolean musicDisposed;
     private TextbookScreen textbookScreen;
     private GameSession session;
     private final QuestionScreen questionScreen;
@@ -128,7 +131,20 @@ public class MainWindow extends JFrame {
     public MainWindow(Player player, QuestionService questionService, LessonRunnerService lessonRunnerService,
             Difficulty difficulty, PowerUpService powerUpService, AnswerTimerService answerTimerService,
             SaveService saveService, TutorialCoordinator tutorialCoordinator) {
+        this(player, questionService, lessonRunnerService, difficulty, powerUpService,
+                answerTimerService, saveService, tutorialCoordinator,
+                new MusicPlayer(new JavaSoundMusicBackend()), new LessonService());
+    }
+
+    public MainWindow(Player player, QuestionService questionService, LessonRunnerService lessonRunnerService,
+            Difficulty difficulty, PowerUpService powerUpService, AnswerTimerService answerTimerService,
+            SaveService saveService, TutorialCoordinator tutorialCoordinator, MusicPlayer musicPlayer,
+            LessonService lessonService) {
             super("JavaJolt");
+        this.musicPlayer = musicPlayer;
+        this.lessonService = lessonService;
+        refreshMusicSettings();
+        AppSettings.addAudioListener(audioChanged);
 
             AppSettings.applyThemeSettings();
 
@@ -946,6 +962,9 @@ private void confirmExit() {
 
     @Override
     public void dispose() {
+        musicDisposed = true;
+        AppSettings.removeAudioListener(audioChanged);
+        musicPlayer.close();
         if (tutorialRunning) clearTutorial();
         stopCountdown();
         clearPerfectHold();
@@ -1143,7 +1162,29 @@ public void setTitleStartDestination(ScreenId destination) {
         lessonResultRecorded = false;
     }
 
+    private void refreshMusicSettings() {
+        musicPlayer.configure(AppSettings.isMusicEnabled(), AppSettings.getMasterVolume(),
+                AppSettings.getMusicVolume());
+    }
+
+    private boolean isScreenRegistered(ScreenId id) {
+        return switch (id) {
+            case TOPIC_SELECTION -> topicScreen != null && topicScreen.getParent() == container;
+            case TEXTBOOK -> textbookScreen != null && textbookScreen.getParent() == container;
+            case RESULTS -> resultsScreen != null && resultsScreen.getParent() == container;
+            case ACHIEVEMENTS -> achievementsScreen != null && achievementsScreen.getParent() == container;
+            default -> true;
+        };
+    }
+
+    private boolean canShowQuestion() {
+        return session != null && !lessonResultRecorded
+                && (questionIndex < 0 || questionScreen.isVisible());
+    }
+
     public void showScreen(ScreenId id) {
+        if (musicDisposed || id == null || !isScreenRegistered(id)
+                || (id == ScreenId.QUESTION && !canShowQuestion())) return;
         if (tutorialRunning && id != ScreenId.QUESTION) {
             return;
         }
@@ -1157,5 +1198,7 @@ public void setTitleStartDestination(ScreenId destination) {
         }
 
         cards.show(container, id.name());
+        musicPlayer.request(MusicRouting.resolve(id, tutorialRunning,
+                id == ScreenId.QUESTION && !tutorialRunning ? session.getTopic() : null));
     }
 }

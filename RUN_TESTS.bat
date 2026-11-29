@@ -11,57 +11,67 @@ if errorlevel 1 (
 
 if not exist out mkdir out
 echo Compiling JavaJolt and its tests...
-javac -encoding UTF-8 -d out -sourcepath src src\edu\batstateu\javajolt\GameApplication.java src\edu\batstateu\javajolt\preview\MechanicsCheck.java tests\ProgressConsistencyCheck.java tests\ContentCoverageCheck.java tests\TutorialLogicCheck.java tests\JoltSoundRulesCheck.java tests\SwingTimerFlowCheck.java tests\SwingNavigationSmokeCheck.java tests\EnemyArtworkIntegrationCheck.java tests\AchievementBadgeIntegrationCheck.java tests\SettingsIntegrationCheck.java
+javac -encoding UTF-8 -d out -sourcepath src src\edu\batstateu\javajolt\GameApplication.java src\edu\batstateu\javajolt\preview\MechanicsCheck.java tests\ProgressConsistencyCheck.java tests\ContentCoverageCheck.java tests\TutorialLogicCheck.java tests\JoltSoundRulesCheck.java tests\SwingTimerFlowCheck.java tests\SwingNavigationSmokeCheck.java tests\EnemyArtworkIntegrationCheck.java tests\AchievementBadgeIntegrationCheck.java tests\SettingsIntegrationCheck.java tests\IsolatedPreferencesFactory.java tests\MusicIntegrationCheck.java tests\MusicNavigationCheck.java
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Gameplay and saving ====
-java -cp out ProgressConsistencyCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out ProgressConsistencyCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Question bank and lessons ====
-java -cp out ContentCoverageCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out ContentCoverageCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Game mechanics ====
-java -cp out edu.batstateu.javajolt.preview.MechanicsCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out edu.batstateu.javajolt.preview.MechanicsCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Tutorial logic ====
-java -cp out TutorialLogicCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out TutorialLogicCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Jolt sound rules ====
-java -cp out JoltSoundRulesCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out JoltSoundRulesCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Swing navigation ====
-java -cp out SwingNavigationSmokeCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out SwingNavigationSmokeCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Swing timer, power-ups, and feedback ====
-java -cp out SwingTimerFlowCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out SwingTimerFlowCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Enemy artwork integration ==== 
-java -cp out EnemyArtworkIntegrationCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out EnemyArtworkIntegrationCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Achievement badge integration ====
-java -cp out AchievementBadgeIntegrationCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out AchievementBadgeIntegrationCheck
 if errorlevel 1 goto failed
 
 echo.
 echo ==== Settings integration ====
-java -cp out SettingsIntegrationCheck
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out SettingsIntegrationCheck
+if errorlevel 1 goto failed
+
+echo.
+echo ==== Music lifecycle and assets ====
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out edu.batstateu.javajolt.ui.swing.MusicIntegrationCheck
+if errorlevel 1 goto failed
+
+echo.
+echo ==== Music window routing ====
+java -Djava.util.prefs.PreferencesFactory=IsolatedPreferencesFactory -cp out edu.batstateu.javajolt.ui.swing.MusicNavigationCheck
 if errorlevel 1 goto failed
 
 echo ALL JAVAJOLT TEST SUITES PASSED

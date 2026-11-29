@@ -20,6 +20,8 @@ import edu.batstateu.javajolt.service.QuestionService;
 import edu.batstateu.javajolt.service.SaveService;
 import edu.batstateu.javajolt.ui.GameUI;
 import edu.batstateu.javajolt.ui.swing.MainWindow;
+import edu.batstateu.javajolt.ui.swing.MusicPlayer;
+import edu.batstateu.javajolt.ui.swing.JavaSoundMusicBackend;
 import edu.batstateu.javajolt.ui.swing.ScreenId;
 import edu.batstateu.javajolt.ui.swing.TutorialCoordinator;
 
@@ -101,7 +103,9 @@ public class GameApplication {
                     powerUps,
                     answerTimer,
                     saves,
-                    tutorialCoordinator
+                    tutorialCoordinator,
+                    new MusicPlayer(new JavaSoundMusicBackend()),
+                    lessons
             );
 
             window.setTitleStartDestination(
