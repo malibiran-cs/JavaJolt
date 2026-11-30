@@ -252,7 +252,8 @@ public class QuizStagePreviewCheck {
     }
     private static AbstractButton button(Component component, String text) {
         if (component instanceof AbstractButton button && (text.equals(button.getText())
-                || text.equals(button.getAccessibleContext().getAccessibleName()))) return button;
+                || text.equals(button.getAccessibleContext().getAccessibleName())
+                || ("Open the " + text + " lesson").equals(button.getToolTipText()))) return button;
         if (component instanceof Container container) for (Component child : container.getComponents()) {
             AbstractButton found = button(child, text);
             if (found != null) return found;

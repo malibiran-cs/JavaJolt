@@ -230,7 +230,8 @@ public class MusicNavigationCheck {
     private static AbstractButton button(Component component, String text) {
         if (!component.isShowing()) return null;
         if (component instanceof AbstractButton button && (text.equals(button.getText())
-                || text.equals(button.getAccessibleContext().getAccessibleName()))) return button;
+                || text.equals(button.getAccessibleContext().getAccessibleName())
+                || ("Open the " + text + " lesson").equals(button.getToolTipText()))) return button;
         if (component instanceof Container parent) for (Component child : parent.getComponents()) {
             AbstractButton found = button(child, text);
             if (found != null) return found;
