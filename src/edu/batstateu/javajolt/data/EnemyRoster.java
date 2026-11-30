@@ -21,15 +21,15 @@ public class EnemyRoster {
         return new Enemy(enemyNameFor(topic), topic, difficulty, escalation);
     }
 
-    private static String enemyNameFor(Topic topic) {
+    public static String enemyNameFor(Topic topic) {
         return switch (topic) {
-            case VARIABLES -> "Andr0id X";
-            case OPERATORS -> "OpRiot";
-            case DECISIONS -> "Fork Oracle";
-            case LOOPS -> "Loopuin";
-            case ARRAYS -> "Clip Stack";
-            case EXCEPTION_HANDLING -> "Crash Monkey";
-            case OOP -> "Window Warden";
+            case VARIABLES -> "Varadox";
+            case OPERATORS -> "Operax";
+            case DECISIONS -> "Ifrit";
+            case LOOPS -> "Infinitux";
+            case ARRAYS -> "Indexius";
+            case EXCEPTION_HANDLING -> "Exceptor";
+            case OOP -> "Polymorphus";
         };
     }
 

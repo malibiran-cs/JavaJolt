@@ -99,6 +99,7 @@ If a request conflicts with a rule here, say so in chat and ask before breaking 
 - **Build screens from small `createX()` methods,** one per region of the layout.
 - **Threading:** Create and update Swing components on the event dispatch thread (`SwingUtilities.invokeLater`).
 - **Jolt messages:** Jolt message colors and font live in `Theme`; the screen only maps a `JoltMessage` to them.
+- **Music:** `MusicTrack` owns the explicit soundtrack catalog and unity base gains; `MusicRouting` resolves accepted scenes. Each Swing window owns an injected `MusicPlayer` and `MusicBackend` (runtime: `JavaSoundMusicBackend`), with serialized background I/O and disposal cleanup. Original owner WAVs live in `assets/music/` with provenance in its README. Music is independent from SFX; master affects both. Never preload all tracks or edit WAV samples.
 - **Sound:** effects are registered in `SoundEffect` and files live in `assets/sfx/<group>/`. Only the Swing layer plays sounds. Services and entities never do. Button sounds are installed once by `ButtonSounds.install()`; a screen that must be silent sets the `ButtonSounds.SILENT_ZONE` client property on itself. Looping and stopping go through `UiSounds.loop` / `stop`; which Jolt message plays which sound lives in `JoltSounds`.
 - **Look and feel:** Minimal, Duolingo-like, with generous padding between elements and from the window edge. Reserve space for features not built yet (character, level, badges).
 - **Don't use `Question.display()` in Swing.** Render from the question's getters.

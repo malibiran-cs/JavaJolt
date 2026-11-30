@@ -2,6 +2,7 @@
 package edu.batstateu.javajolt.ui.swing;
 
 import java.util.prefs.Preferences;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Stores JavaJolt application preferences separately
@@ -17,6 +18,7 @@ public final class AppSettings {
             isAnswerSoundEnabled(),
             isCountdownSoundEnabled()
     );
+    for (Runnable listener : AUDIO_LISTENERS) listener.run();
 }
 
     public enum ThemeMode {
@@ -25,6 +27,16 @@ public final class AppSettings {
 
     private static final Preferences PREFS =
             Preferences.userNodeForPackage(AppSettings.class);
+
+    private static final CopyOnWriteArrayList<Runnable> AUDIO_LISTENERS = new CopyOnWriteArrayList<>();
+
+    public static void addAudioListener(Runnable listener) {
+        AUDIO_LISTENERS.add(listener);
+    }
+
+    public static void removeAudioListener(Runnable listener) {
+        AUDIO_LISTENERS.remove(listener);
+    }
 
     private AppSettings() {
     }
@@ -73,6 +85,26 @@ public final class AppSettings {
         applyAudioSettings();
     }
 
+    // MUSIC (independent from the sound-effects category)
+
+    public static boolean isMusicEnabled() {
+        return PREFS.getBoolean("musicEnabled", true);
+    }
+
+    public static void setMusicEnabled(boolean enabled) {
+        PREFS.putBoolean("musicEnabled", enabled);
+        applyAudioSettings();
+    }
+
+    public static int getMusicVolume() {
+        return clamp(PREFS.getInt("musicVolume", 100));
+    }
+
+    public static void setMusicVolume(int percent) {
+        PREFS.putInt("musicVolume", clamp(percent));
+        applyAudioSettings();
+    }
+
     // INDIVIDUAL AUDIO OPTIONS
 
     public static boolean isButtonSoundEnabled() {
@@ -118,11 +150,14 @@ public final class AppSettings {
 
     public static void resetDefaults() {
         setThemeMode(ThemeMode.DARK);
-        setMasterVolume(100);
-        setSoundEnabled(true);
-        setButtonSoundEnabled(true);
-        setAnswerSoundEnabled(true);
-        setCountdownSoundEnabled(true);
+        // Commit the whole audio reset before notifying the window.
+        PREFS.putInt("masterVolume", 100);
+        PREFS.putBoolean("musicEnabled", true);
+        PREFS.putInt("musicVolume", 100);
+        PREFS.putBoolean("soundEnabled", true);
+        PREFS.putBoolean("buttonSound", true);
+        PREFS.putBoolean("answerSound", true);
+        PREFS.putBoolean("countdownSound", true);
         setReducedMotionEnabled(false);
         applyAudioSettings();
         applyThemeSettings();

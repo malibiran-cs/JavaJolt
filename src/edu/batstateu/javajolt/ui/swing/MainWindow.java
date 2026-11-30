@@ -32,6 +32,8 @@ import edu.batstateu.javajolt.ui.swing.screen.WelcomeScreen;
 import edu.batstateu.javajolt.ui.swing.screen.ResultsScreen;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
@@ -46,6 +48,7 @@ import edu.batstateu.javajolt.service.AnswerTimerService;
 import edu.batstateu.javajolt.ui.swing.screen.SettingsScreen;
 
 public class MainWindow extends JFrame {
+    private static final int[] APPLICATION_ICON_SIZES = {16, 24, 32, 48, 64, 128, 256};
     private final CardLayout cards = new CardLayout();
     private final JPanel container = new JPanel(cards);
 
@@ -75,13 +78,37 @@ public class MainWindow extends JFrame {
     private boolean countdownSoundStarted;
     private final MainMenuScreen mainMenuScreen;
     private boolean lessonResultRecorded;
-    private final LessonService lessonService = new LessonService();
+    private final LessonService lessonService;
+    private final MusicPlayer musicPlayer;
+    private final MusicDucking musicDucking;
+    private Runnable detachJingle = () -> {};
+    private final Runnable audioChanged = this::refreshMusicSettings;
+    private boolean musicDisposed;
     private TextbookScreen textbookScreen;
     private GameSession session;
     private final QuestionScreen questionScreen;
     private TopicSelectionScreen topicScreen;
     private int questionIndex;
     private ResultsScreen resultsScreen;
+
+    private void configureWindowIcon() {
+        List<Image> icons = new ArrayList<>();
+        for (int size : APPLICATION_ICON_SIZES) {
+            String name = "icons/javajolt_" + size;
+            try {
+                BufferedImage icon = UiAssets.image(name);
+                if (icon.getWidth() != size || icon.getHeight() != size || !icon.getColorModel().hasAlpha()) {
+                    System.err.println("Optional application icon " + name + ": expected " + size + "x" + size + " with transparency");
+                    continue;
+                }
+                icons.add(icon);
+            } catch (IllegalStateException | SecurityException e) {
+                Throwable cause = e.getCause() == null ? e : e.getCause();
+                System.err.println("Optional application icon " + name + " unavailable: " + cause.getMessage());
+            }
+        }
+        if (!icons.isEmpty()) setIconImages(icons);
+    }
 
     private void showSettings() {
         settingsScreen.refreshFromPreferences();
@@ -128,7 +155,22 @@ public class MainWindow extends JFrame {
     public MainWindow(Player player, QuestionService questionService, LessonRunnerService lessonRunnerService,
             Difficulty difficulty, PowerUpService powerUpService, AnswerTimerService answerTimerService,
             SaveService saveService, TutorialCoordinator tutorialCoordinator) {
+        this(player, questionService, lessonRunnerService, difficulty, powerUpService,
+                answerTimerService, saveService, tutorialCoordinator,
+                new MusicPlayer(new JavaSoundMusicBackend()), new LessonService());
+    }
+
+    public MainWindow(Player player, QuestionService questionService, LessonRunnerService lessonRunnerService,
+            Difficulty difficulty, PowerUpService powerUpService, AnswerTimerService answerTimerService,
+            SaveService saveService, TutorialCoordinator tutorialCoordinator, MusicPlayer musicPlayer,
+            LessonService lessonService) {
             super("JavaJolt");
+        configureWindowIcon();
+        this.musicPlayer = musicPlayer;
+        this.musicDucking = new MusicDucking(musicPlayer::setDuckingGain);
+        this.lessonService = lessonService;
+        refreshMusicSettings();
+        AppSettings.addAudioListener(audioChanged);
 
             AppSettings.applyThemeSettings();
 
@@ -572,7 +614,7 @@ private void confirmExit() {
                         session.getLastPoints()
                 );
                 questionScreen.showJoltMessage(session.getLastJoltMessage());
-                JoltSounds.onAnswerResolved(messageBefore, session.getLastJoltMessage());
+                JoltSounds.onAnswerResolved(messageBefore, session.getLastJoltMessage(), MainWindow.this::playJoltSound);
                 if (session.getLastJoltMessage() == JoltMessage.JAVAJOLT) {
                     perfectShownAt = System.nanoTime();
                 }
@@ -946,6 +988,11 @@ private void confirmExit() {
 
     @Override
     public void dispose() {
+        musicDisposed = true;
+        AppSettings.removeAudioListener(audioChanged);
+        detachJingle.run();
+        musicDucking.close();
+        musicPlayer.close();
         if (tutorialRunning) clearTutorial();
         stopCountdown();
         clearPerfectHold();
@@ -1143,7 +1190,38 @@ public void setTitleStartDestination(ScreenId destination) {
         lessonResultRecorded = false;
     }
 
+    private void playJoltSound(SoundEffect effect) {
+        if (effect == SoundEffect.JOLT_JAVAJOLT) {
+            detachJingle.run();
+            detachJingle = UiSounds.play(effect, musicDucking::setJinglePlaying);
+        } else {
+            UiSounds.play(effect);
+        }
+    }
+
+    private void refreshMusicSettings() {
+        musicPlayer.configure(AppSettings.isMusicEnabled(), AppSettings.getMasterVolume(),
+                AppSettings.getMusicVolume());
+    }
+
+    private boolean isScreenRegistered(ScreenId id) {
+        return switch (id) {
+            case TOPIC_SELECTION -> topicScreen != null && topicScreen.getParent() == container;
+            case TEXTBOOK -> textbookScreen != null && textbookScreen.getParent() == container;
+            case RESULTS -> resultsScreen != null && resultsScreen.getParent() == container;
+            case ACHIEVEMENTS -> achievementsScreen != null && achievementsScreen.getParent() == container;
+            default -> true;
+        };
+    }
+
+    private boolean canShowQuestion() {
+        return session != null && !lessonResultRecorded
+                && (questionIndex < 0 || questionScreen.isVisible());
+    }
+
     public void showScreen(ScreenId id) {
+        if (musicDisposed || id == null || !isScreenRegistered(id)
+                || (id == ScreenId.QUESTION && !canShowQuestion())) return;
         if (tutorialRunning && id != ScreenId.QUESTION) {
             return;
         }
@@ -1157,5 +1235,7 @@ public void setTitleStartDestination(ScreenId destination) {
         }
 
         cards.show(container, id.name());
+        musicPlayer.request(MusicRouting.resolve(id, tutorialRunning,
+                id == ScreenId.QUESTION && !tutorialRunning ? session.getTopic() : null));
     }
 }

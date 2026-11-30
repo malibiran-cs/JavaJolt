@@ -1,271 +1,354 @@
-<h1 align="center">JavaJolt</h1>
+<div align="center">
 
-<h3 align="center">A Gamified Java Learning System</h3>
+<img src="art-source/javajolt-intro.gif" alt="JavaJolt — Learn. Battle. Level Up." width="100%">
 
-<p align="center">
-  <b>OOP 101</b><br>
-  Condicion, Rodhel N.<br>
-  Hong, Shakeel M.<br>
-  Malibiran, Mark Angelo R.
-</p>
+<h1>⚡ JavaJolt — A Gamified Java Learning System</h1>
+
+<b>Learning Java doesn't have to feel like studying.</b>
+
+<p>Knowledge is your weapon, code is your challenge, and every correct answer brings you closer to mastery.</p>
+
+<img src="https://img.shields.io/badge/Java-21%2B-FF7A45?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21+">
+<img src="https://img.shields.io/badge/Interface-Swing-202227?style=flat-square" alt="Swing">
+<img src="https://img.shields.io/badge/Gameplay-Singleplayer-202227?style=flat-square" alt="Singleplayer">
+<img src="https://img.shields.io/badge/Mode-Offline-202227?style=flat-square" alt="Offline">
+
+<br><br>
+
+<a href="#the-adventure">Adventure</a> • <a href="#oop-pillars-in-action">OOP</a> • <a href="#gameplay">Gameplay</a> • <a href="#meet-the-characters">Characters</a> • <a href="#getting-started">Play</a> • <a href="#the-team">Credits</a>
+
+</div>
 
 ---
-## Overview
 
-JavaJolt is an interactive desktop application that seeks to guide learners in studying the fundamentals that surround Java programming through engaging lessons, quizzes, and game-inspired challenges. Putting aside traditional practices of simply reading and memorization, JavaJolt helps to boost attention spans by letting the players face programming in a gamified medium.
+## The Adventure
 
-## Problem Description
+JavaJolt turns Java fundamentals into a battle-inspired learning adventure. Guided by **Jolty**, explore interactive lessons, challenge seven topic enemies, and unlock new difficulties through practice.
 
-Beginning programmers may struggle with the concepts that revolve around Java especially given its syntax and especially, its object-oriented programming concepts. This leads coders alike to fall into the same cycle of feeling repetitive without any reciprocated feedback. Learners may also find it difficult to manually monitor their progress and identify areas that needs proper emphasis. 
+<div align="center">
 
-This is where JavaJolt comes in, by offering a game-like structure, the learners are met with such a familiar feeling. This opens up a pathway to represent structured learning materials and interactive activity which encourages continued practice.
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/correct.png" width="140" alt="Jolty">
 
-## Project Objectives
+<b>Every great programmer starts at Level 1.</b>
 
-JavaJolt aims to:
+<br><br>
+<b>STUDY → BATTLE → EARN XP → LEVEL UP</b>
 
-1. Provide an engaging and accessible introduction to core Java programming fundamentals.
-2. Build a pathway for learners to learn through topic-based quizzes and immediate answer explanations.
-3. Motivate learners with XP, levels, scores, achievements, and difficulties that can be unlocked through time.
-4. Help learners in efficiently monitoring their performance by indicators that signify their experience and scores.
-5. Demonstrate the practical use of object-oriented programming principles in a working Java application.
+</div>
 
-## Target Users
+## OOP Pillars in Action
 
-**Beginner Java Learners** who need a steady direction on how to actually start Java programming to properly reciprocate the courage of wanting to learn more about the vast world of coding.
+JavaJolt teaches object-oriented programming while putting its four pillars into practice. The following excerpts come directly from the application source.
 
-**College Technology Students** who are actively involved in the learning materials of Java or OOP courses alike. JavaJolt seeks to be a certain benchmark to test their capabilities on what more they should learn and how much they already know.
+| Encapsulation | Abstraction | Inheritance | Polymorphism |
+| :---: | :---: | :---: | :---: |
+| Protect | Simplify | Reuse | Adapt |
 
-**Self-directed Leaners** who choose to study on their own pace, JavaJolt also serves as an environment that values the patience and slow progress of learning. Allowing the learners to take each step on their own manner. 
+### 01 — Encapsulation
 
-**Instructors** who seek for a way to integrate a more engaging environment for students they hold concerned with Java programming. The concept within JavaJolt can be used as a reference for future materials and as well as the mediums integrated for proper engagement. 
+**Protecting player state.** Private attributes are accessed and modified through controlled methods. For non-negative damage and healing, the methods keep HP within its intended bounds.
 
-## Main Features
+[`Player.java`](src/edu/batstateu/javajolt/entity/Player.java#L14-L19)
 
-| Feature | Description |
-| --- | --- |
-| Seven Java topics | Variables, Operators, Decisions, Loops, Arrays, Exception Handling, and Object-Oriented Programming. |
-| Three difficulty levels | Beginner, Intermediate, and Advanced, with progression-based unlocking. |
-| Interactive textbook | Topic-based reading materials to review concepts before taking quizzes. |
-| Varied quiz questions | Multiple-choice, identification, and code-answer activities. |
-| Randomized quiz selection | Quiz sessions select up to 12 questions, organized by challenge tier. |
-| Quiz timer | Timed questions add challenge and encourage focused practice. |
-| Battle mechanics | Players have HP and face topic-themed enemies; wrong answers can cause damage. |
-| XP, score, and levels | Earn rewards, track streaks, improve personal bests, and level up. |
-| Achievements and progress | Monitor completed lessons and learning milestones. |
-| Power-ups | Gameplay assistance such as hints, shields, and healing. |
-| Saved progress | Store player information, XP, completed topics, and high scores locally. |
-| Visual and audio feedback | A mascot, enemy emotes, glow/shake reactions, and button/answer sound effects. |
-| Detailed quiz results | See accuracy, performance statistics, and why an attempt did not pass. |
-| Guided first-time experience | Title screen, player setup, and tutorial for new learners. |
+```java
+    private static final int STARTING_HP = 10;
+    private String name;
+    private int hp = STARTING_HP;
+    private int maxHp = STARTING_HP;
+    private int xp;      // persistent: written to the save file and restored on load
+    private int score;   // cumulative score across quiz attempts; persisted
+```
 
-## Technologies Used
+[`Player.java`](src/edu/batstateu/javajolt/entity/Player.java#L34-L42)
 
-| Technology | Purpose |
-| --- | --- |
-| **Java SE (JDK 21 or newer)** | Application logic and object-oriented programming. |
-| **Java Swing** | Desktop interface, screens, buttons, dialogs, and interactive components. |
-| **Java AWT / Java 2D** | Custom rendering, layouts, effects, and sprite animation. |
-| **Java Sound API** | Playback of WAV sound effects. |
-| **Java Properties and File I/O** | Local storage and retrieval of player progress. |
-| **Git and GitHub** | Source control, collaboration, and project documentation. |
-| **Visual Studio Code** | Development environment used by the team. |
+```java
+    public int takeDamage(int damage) {
+        hp = Math.max(0, hp - damage); 
+        return hp;
+    }
 
-## Team Members and Roles
+    public int heal(int amount) {
+        hp = Math.min(maxHp, hp + amount);
+        return hp;
+    }
+```
 
-| Team Member | Role / Responsibilities |
-| --- | --- |
-| **Rodhel N. Condicion** | Lead Artist, Documentation, Overall System Testing, Co-Developer, Lead Designer|
-| **Shakeel M. Hong** | Lead Developer, Sfx and Music Integration, Graphical User-Interface Implementation, Suggestion Implementations, In-depth Polishing |
-| **Mark Angelo R. Malibiran** |Project Manager, Content Implementation,User-Interface Integration, Co-Artist, Co-Developer |
+### 02 — Abstraction
 
-## OOP Concepts 
+**A common question contract.** The abstract `Question` class specifies what each question must do, leaving the implementation to its subclasses.
 
-| OOP Concept | How It Is Applied in JavaJolt |
-| --- | --- |
-| **Encapsulation** | The `Player` class keeps fields such as HP, XP, and score private and provides methods to update them. |
-| **Abstraction** | Service classes such as `QuestionService`, `LessonRunnerService`, and `SaveService` hide implementation details behind focused methods. `Screen` is also an abstract base class for Swing screens. |
-| **Inheritance** | `Screen` extends `JPanel`, and custom interface components such as `RoundedButton` extend existing Swing classes. |
-| **Polymorphism** | GUI subclasses override methods such as `paintComponent()` and `setEnabled()` to customize behavior while retaining standard Swing component interfaces. |
+[`Question.java`](src/edu/batstateu/javajolt/Question.java#L38-L42)
 
-## Instructions 
+```java
+    // ANSWER EVALUATOR (each question type decides what "correct" means)
+    public abstract boolean isCorrect(String userInput);
 
-**Requirements**
-1. **JDK 21 or newer** installed on your computer.
-2. A computer capable of running Java desktop applications.
-3. **Visual Studio Code** is optional; any terminal and a compatible JDK can be utilized
+    // DISPLAY (each question type formats its own prompt)
+    public abstract String display();
+```
 
-**Option A - Windows launcher (recommended)**
-1. Download or clone this repository.
-2. Open the project folder containing `src`, `data`, and `RUN_JAVAJOLT.bat`
-3. Double-click `RUN_JAVAJOLT.bat`
-4. Follow the on-screen title, welcome, or tutorial prompts to begin playing.
+### 03 — Inheritance
 
-**Option B - Compile and run manually**
-Open a terminal in the project root and run:
+**Shared foundations, specialized behavior.** `MultipleChoiceQuestion` extends `Question` and uses `super()` to initialize inherited attributes. The subclass then stores its choices and answer.
+
+[`MultipleChoiceQuestion.java`](src/edu/batstateu/javajolt/types/MultipleChoiceQuestion.java#L10-L20)
+
+```java
+public class MultipleChoiceQuestion extends Question {
+    private List<String> choices; // written as "A. ...", "B. ...", and so on
+    private String answer;        // the correct LETTER only, e.g. "C" (no period)
+
+    // CONSTRUCTOR
+    public MultipleChoiceQuestion(int id, String question, Topic topic, Difficulty difficulty,
+            String explanation, List<String> choices, String answer) {
+        super(id, question, topic, difficulty, explanation);
+        this.choices = choices;
+        this.answer = answer;
+    }
+```
+
+The graphical interface also reuses the abstract `Screen` class, which extends `JPanel`.
+
+### 04 — Polymorphism
+
+**One operation, multiple behaviors.** The same `isCorrect()` operation handles different question types through overridden methods.
+
+**Multiple choice — letter validation**
+
+[`MultipleChoiceQuestion.java`](src/edu/batstateu/javajolt/types/MultipleChoiceQuestion.java#L24-L28)
+
+```java
+    @Override
+    public boolean isCorrect(String userInput) {
+        String in = userInput.trim().replaceAll("[.)]$", "");
+        return in.equalsIgnoreCase(answer);
+    }
+```
+
+**Identification — normalized text matching**
+
+[`IdentificationQuestion.java`](src/edu/batstateu/javajolt/types/IdentificationQuestion.java#L21-L26)
+
+```java
+    @Override
+    public boolean isCorrect(String userInput) {
+        String in = normalize(userInput);
+        return acceptedAnswers.stream()
+                              .anyMatch(answer -> normalize(answer).equals(in));
+    }
+```
+
+**Code — program evaluation**
+
+[`CodeQuestion.java`](src/edu/batstateu/javajolt/types/CodeQuestion.java#L36-L39)
+
+```java
+    @Override
+    public boolean isCorrect(String userInput) {
+        return JUDGE.judge(userInput, expectedOutput, requiredConcepts);
+    }
+```
+
+**Runtime dispatch — one service, three implementations**
+
+[`QuestionService.java`](src/edu/batstateu/javajolt/service/QuestionService.java#L172-L174)
+
+```java
+    public boolean isCorrect(Question question, String userInput) {
+        return question.isCorrect(userInput);
+    }
+```
+
+The actual implementation is chosen according to the runtime type of the `Question` object. This is dynamic dispatch, not three separate submission workflows.
+
+---
+
+## Gameplay
+
+| Study | Battle | Progress |
+| :---: | :---: | :---: |
+| Interactive textbooks and examples | Timed quizzes, HP and enemy reactions | XP, levels, streaks and achievements |
+
+| Beginner | Intermediate | Advanced |
+| :---: | :---: | :---: |
+| Learn the fundamentals | Strengthen your knowledge | Challenge your mastery |
+
+- Multiple-choice, identification and code-answer questions
+- Unlockable power-ups and difficulty progression
+- Guided tutorial, answer explanations and detailed results
+- Persistent local progress, high scores and achievement badges
+- Customizable theme, SFX, background music and reduced motion
+
+## Meet the Characters
+
+### Jolty — Your Learning Companion
+
+| Idle | Correct | Hurt |
+| :---: | :---: | :---: |
+| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/idle.png" width="115" alt="Jolty idle"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/correct.png" width="115" alt="Jolty correct"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/hurt.png" width="115" alt="Jolty hurt"> |
+
+### The Seven Challenges
+
+Seven programming topics, seven original opponents. Each enemy keeps the same identity across all three difficulties.
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/variables/idle.png" width="110" alt="Varadox"><br><b>Varadox</b><br><sub>Variables</sub></td>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/operators/idle.png" width="110" alt="Operax"><br><b>Operax</b><br><sub>Operators</sub></td>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/decisions/idle.png" width="110" alt="Ifrit"><br><b>Ifrit</b><br><sub>Decisions</sub></td>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/loops/idle.png" width="110" alt="Infinitux"><br><b>Infinitux</b><br><sub>Loops</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/arrays/idle.png" width="110" alt="Indexius"><br><b>Indexius</b><br><sub>Arrays</sub></td>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/exception/idle.png" width="110" alt="Exceptor"><br><b>Exceptor</b><br><sub>Exception Handling</sub></td>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/oop/idle.png" width="110" alt="Polymorphus"><br><b>Polymorphus</b><br><sub>Object-Oriented Programming</sub></td>
+<td align="center" width="25%"><img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/correct.png" width="110" alt="Jolty"><br><b>Jolty</b><br><sub>Your companion</sub></td>
+</tr>
+</table>
+
+All eight characters feature the team's original Aseprite artwork, with Idle, Correct and Hurt expressions. Enemy identities come from [`EnemyRoster.java`](src/edu/batstateu/javajolt/data/EnemyRoster.java).
+
+<details>
+<summary><b>Explore all character expressions</b></summary>
+
+<img src="art-source/CHARACTER_VARIANTS_PREVIEW.png" alt="Original character expressions" width="100%">
+
+[Character art integration](CHARACTER_ART_INTEGRATION.md) · [Editable artwork](art-source/characters/)
+
+</details>
+
+## Achievement Showcase
+
+<div align="center">
+
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/achievements/first_steps.png" width="80" alt="First Steps">
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/achievements/topic_explorer.png" width="80" alt="Topic Explorer">
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/achievements/beginner_master.png" width="80" alt="Beginner Master">
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/achievements/advanced_master.png" width="80" alt="Advanced Master">
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/achievements/xp_legend.png" width="80" alt="Xp Legend">
+
+<br><i>Small victories. Bigger milestones.</i>
+
+</div>
+
+## A Look Inside JavaJolt
+
+<div align="center">
+<img src="art-source/screenshots/Title%20Screen.png" width="100%" alt="Title screen">
+</div>
+
+| Main Dashboard | Quiz Battle |
+| :---: | :---: |
+| <img src="art-source/screenshots/Dashboard.png" width="100%" alt="Dashboard"> | <img src="art-source/screenshots/Quiz%20Screen.png" width="100%" alt="Quiz"> |
+| Interactive Textbook | Topic Selection |
+| <img src="art-source/screenshots/Textbook%20Screen.png" width="100%" alt="Textbook"> | <img src="art-source/screenshots/Topic%20Selection.png" width="100%" alt="Topic selection"> |
+
+<details>
+<summary><b>Explore the welcome screen and Control Center</b></summary>
+
+<img src="art-source/screenshots/Welcome%20Screen.png" width="100%" alt="Welcome screen">
+<img src="art-source/screenshots/Settings%20Control%20Center%20Dark.png" width="100%" alt="Settings dark mode">
+<img src="art-source/screenshots/Settings%20Control%20Center%20Light.png" width="100%" alt="Settings light mode">
+
+</details>
+
+## Why JavaJolt?
+
+Programming can feel repetitive or intimidating when practice lacks immediate feedback. JavaJolt combines structured lessons, active practice and visible progression to make the fundamentals more approachable.
+
+Designed for beginners, technology students, independent learners and educators. It aims to reinforce Java concepts, motivate continued practice, help learners track progress and demonstrate practical OOP.
+
+## Program Structure & Technologies
+
+| Component | Responsibility |
+| :--- | :--- |
+| `GameApplication` | Application entry point |
+| `Question`, `types/` | Shared question contract and specialized implementations |
+| `entity/`, `game/` | Player state, enemy and session models |
+| `service/` | Gameplay, learning, evaluation and persistence |
+| `ui/swing/` | Interface, navigation, graphics and sound |
+| `data/` | Question banks and packaged lessons |
+| `art-source/` | Original Aseprite artwork and documentation assets |
+
+**Java 21+ · Swing · AWT/Java2D · Java Sound API · Java Properties/File I/O · Aseprite · Git/GitHub · VS Code**
+
+<details>
+<summary><b>Soundtrack, accessibility and application icon</b></summary>
+
+Nine original WAV tracks cover menus, textbooks and each quiz topic. Master volume affects music and sound effects; separate music and SFX preferences are available. See [soundtrack documentation](src/edu/batstateu/javajolt/ui/swing/assets/music/README.txt) and [Control Center documentation](SETTINGS_CONTROL_CENTER.md).
+
+For a Windows desktop shortcut, choose `art-source/icons/javajolt.ico` in the shortcut's **Properties > Shortcut > Change Icon**. The launcher remains a batch file. See [artwork documentation](art-source/README.md#official-application-icon).
+
+</details>
+
+## Getting Started
+
+**Requirements:** JDK 21 or newer. JavaJolt is an offline desktop application.
+
+### Windows launcher
+
+Extract the project, open the project directory, and double-click `RUN_JAVAJOLT.bat`.
+
+### Manual compilation
+
+From the project root:
 
 ```cmd
 javac -encoding UTF-8 -d out -sourcepath src src/edu/batstateu/javajolt/GameApplication.java
 java -cp out edu.batstateu.javajolt.GameApplication
 ```
 
-Run these command from the project root, since learning content and graphical assets are loaded from project-relative folders.
+### VS Code
 
+Open the project root, configure JDK 21+, open `GameApplication.java` and select **Run** above the main method. Keep the working directory at the project root so assets and lessons resolve correctly.
 
-## Screenshots
+For automated verification on Windows, run `RUN_TESTS.bat`.
 
-The following screenshots showcase the actual JavaJolt
-application and its main features.
+## What's Next?
 
-### 1. Title Screen
-<p align="center">
-  <img src="art-source/screenshots/Title%20Screen.png"
-       alt="JavaJolt Title Screen" width="750">
-</p>
-
-### 2. Welcome Screen
-<p align="center">
-  <img src="art-source/screenshots/Welcome%20Screen.png"
-       alt="JavaJolt Welcome Screen" width="750">
-</p>
-
-### 3. Main Dashboard
-<p align="center">
-  <img src="art-source/screenshots/Dashboard.png"
-       alt="JavaJolt Main Dashboard" width="750">
-</p>
-
-### 4. Topic Selection
-<p align="center">
-  <img src="art-source/screenshots/Topic%20Selection.png"
-       alt="JavaJolt Topic Selection" width="750">
-</p>
-
-### 5. Interactive Textbook
-<p align="center">
-  <img src="art-source/screenshots/Textbook%20Screen.png"
-       alt="JavaJolt Textbook Viewer" width="750">
-</p>
-
-### 6. Quiz Gameplay
-<p align="center">
-  <img src="art-source/screenshots/Quiz%20Screen.png"
-       alt="JavaJolt Quiz Gameplay" width="750">
-</p>
-
-
-## Character Designs
-
-JavaJolt features eight original pixel-art characters
-created by our development team using Aseprite.
-
-Each character has three expressions: Idle, Correct,
-and Hurt. These expressions provide visual feedback
-during quiz battles.
-
-### Jolty — Official JavaJolt Mascot
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/idle.png" width="110"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/correct.png" width="110"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/hurt.png" width="110"> |
-
-Jolty is the player's companion throughout their
-Java programming adventure.
-
-### Topic Enemies
-
-Each of the seven Java topics has its own enemy
-character with three unique expressions.
-
-#### 1. Variables
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/variables/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/variables/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/variables/hurt.png" width="100"> |
-
-#### 2. Operators
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/operators/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/operators/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/operators/hurt.png" width="100"> |
-
-#### 3. Decisions
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/decisions/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/decisions/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/decisions/hurt.png" width="100"> |
-
-#### 4. Loops
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/loops/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/loops/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/loops/hurt.png" width="100"> |
-
-#### 5. Arrays
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/arrays/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/arrays/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/arrays/hurt.png" width="100"> |
-
-#### 6. Exception Handling
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/exception/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/exception/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/exception/hurt.png" width="100"> |
-
-#### 7. Object-Oriented Programming
-
-| Idle | Correct | Hurt |
-|:---:|:---:|:---:|
-| <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/oop/idle.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/oop/correct.png" width="100"> | <img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/enemies/oop/hurt.png" width="100"> |
-
-### Character Reactions During Gameplay
-
-- **Correct answer:** Jolty shows its Correct expression,
-  while the enemy displays Hurt.
-- **Incorrect answer:** Jolty displays Hurt,
-  while the enemy shows Correct.
-- **Normal gameplay:** Both characters display
-  their Idle expressions.
-
-The character animations also include glow and shake
-effects to make quiz battles more engaging.
-
-All original editable Aseprite files are available
-in the `art-source/characters/` directory.
-
-
-
-
-## Limitations
-
-1. JavaJolt remains a desktop application; implying no existence of a web or mobile version. 
-2. The included one-click launcher is designed solely for **Windows**. Other systems require manual Java commands or a separate launcher.
-3. The game is primarily configured to be **single-player and offline**; progress is stored on the user's device rather than synchronized via online account. 
-4. Lesson materials are packaged within the project which implies that new content would require a full project update. 
-5. Some visual emotess are configured via sprites or image variations rather than fully animated characters.
-6. The project comes around as an educational prototype and may require further accessibility, corss-platform, and user-experience testing.
-
-## Future Improvements
-
-1. Expand the question bank with new coding exercises and topics. 
-2. Improve accessibility, keyboard navigation, and more freedom for audio settings.
-3. Explore optional cloud saves, user profiles, and additional learning challenges. 
-
-## Contributors
-
-JavaJolt was developed as a collaborative OOP 101 project by:
-
-**Rodhel N. Condicion**,
-**Shakeel M. Hong**,
-**Mark Angelo R. Malibiran**,
+JavaJolt is an educational prototype, currently desktop-only, single-player and offline with local saves. Future improvements may include expanded content, more accessibility options, optional cloud saves and wider platform testing.
 
 ---
 
-### Team-drawn character sprites
+## The Team
 
-The mascot and seven topic enemies now use the team's own Aseprite art in
-**Idle**, **Correct**, and **Hurt** variants. Character portrait rendering,
-flash colors, and shake timing are shared across the UI; all original
-editable files are included. See [Character Art Integration](CHARACTER_ART_INTEGRATION.md)
-and the [sprite preview](art-source/CHARACTER_VARIANTS_PREVIEW.png).
+<div align="center">
+
+<b>OOP 101 — Final Project</b>
+
+<i>Built with creativity, collaboration, and a little electricity.</i>
+
+</div>
+
+<table>
+<tr>
+<td align="center" width="33%">
+<img src="art-source/credits/paint.gif" alt="Animated paint palette and brush" width="120"><br>
+<h3>Rodhel N. Condicion</h3>
+<b>Lead Artist &amp; Designer</b><br><br>
+Co-Developer<br>Documentation<br>System Testing
+</td>
+<td align="center" width="33%">
+<img src="art-source/credits/computer.gif" alt="Animated retro computer" width="120"><br>
+<h3>Shakeel M. Hong</h3>
+<b>Lead Developer</b><br><br>
+GUI Implementation<br>Audio Integration<br>Feature Implementation<br>System Polishing
+</td>
+<td align="center" width="33%">
+<img src="art-source/credits/gear.gif" alt="Animated rotating gear with quality check" width="120"><br>
+<h3>Mark Angelo R. Malibiran</h3>
+<b>Project Manager &amp; System Integrator</b><br><br>
+Content Implementation<br>UI Integration<br>System Coordination<br>Co-Artist &amp; Co-Developer
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+<img src="src/edu/batstateu/javajolt/ui/swing/assets/characters/mascot/idle.png" width="100" alt="Jolty">
+
+<b>Keep Learning. Keep Coding. Keep Jolting.</b>
+
+<sub>Learn • Battle • Level Up</sub>
+
+</div>

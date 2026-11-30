@@ -232,6 +232,7 @@ public class StagePreview {
     // allowing free switches between Beginner, Intermediate and Advanced.
     private static void showDifficultySwitcher() {
         JFrame switcher = new JFrame("JavaJolt dev: difficulty switcher");
+        switcher.setIconImages(currentWindow.getIconImages());
         switcher.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         switcher.setAlwaysOnTop(true);
 

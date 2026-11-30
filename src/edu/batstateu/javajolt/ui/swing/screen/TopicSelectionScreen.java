@@ -1,5 +1,6 @@
 package edu.batstateu.javajolt.ui.swing.screen;
 
+import edu.batstateu.javajolt.data.EnemyRoster;
 import edu.batstateu.javajolt.entity.Player;
 import edu.batstateu.javajolt.enums.Difficulty;
 import edu.batstateu.javajolt.enums.Topic;
@@ -203,9 +204,12 @@ public class TopicSelectionScreen extends Screen {
             setEnabled(available);
             setCursor(Cursor.getPredefinedCursor(
                     available ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+            String opponent = EnemyRoster.enemyNameFor(topic);
+            getAccessibleContext().setAccessibleName(topic.getLabel());
+            getAccessibleContext().setAccessibleDescription("Opponent: " + opponent);
             setToolTipText(available
-                    ? "Open the " + topic.getLabel() + " lesson"
-                    : "Complete the previous lesson to unlock this topic");
+                    ? "Open the " + topic.getLabel() + " lesson — opponent: " + opponent
+                    : "Complete the previous lesson to unlock this topic — opponent: " + opponent);
             if (available) {
                 addActionListener(e -> onTopicSelected.accept(topic));
             }

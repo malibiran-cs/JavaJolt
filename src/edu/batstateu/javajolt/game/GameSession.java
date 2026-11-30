@@ -30,6 +30,7 @@ public class GameSession {
     private final EnumSet<PowerUp> usedPowerUps = EnumSet.noneOf(PowerUp.class); // per-quiz usage; resets with the session
     private boolean shieldArmed;     // set by Shield; consumed by the next damaging attack
     private boolean questionTimedOut;
+    private boolean hadTimeout; // attempt-wide; advancing questions only resets questionTimedOut
     private boolean questionTimerFrozen;
 
     // Constructor
@@ -51,7 +52,7 @@ public class GameSession {
         }
         scoreEarned += points;
         lastPoints = points;
-        lastJoltMessage = JoltMessage.afterAnswer(streakBefore, currentStreak, questions.size());
+        lastJoltMessage = JoltMessage.afterAnswer(streakBefore, currentStreak, questions.size(), hadTimeout);
     }
 
     // Runs once per mistake, after its damage was already applied. Records the
@@ -120,6 +121,7 @@ public class GameSession {
     // Timeout records damage only; it is never an answered question or a mistake.
     public void recordTimeout(int damage) {
         questionTimedOut = true;
+        hadTimeout = true;
         lastDamage = damage;
     }
 

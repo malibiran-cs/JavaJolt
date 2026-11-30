@@ -13,6 +13,9 @@ public final class SettingsScreen extends Screen {
     private final ThemeOptionCard light = new ThemeOptionCard(AppSettings.ThemeMode.LIGHT);
     private final VolumeSlider volume = new VolumeSlider();
     private final JLabel volumeLabel = label("100%", 18, true, Theme.ACCENT);
+    private final ToggleSwitch music = new ToggleSwitch("Background music");
+    private final VolumeSlider musicVolume = new VolumeSlider();
+    private final JLabel musicVolumeLabel = label("100%",volumeLabel.getFont().getSize(),true,Theme.ACCENT);
     private final ToggleSwitch sound = new ToggleSwitch("All sound effects");
     private final ToggleSwitch buttons = new ToggleSwitch("Button sounds");
     private final ToggleSwitch answers = new ToggleSwitch("Answer feedback");
@@ -30,6 +33,7 @@ public final class SettingsScreen extends Screen {
     private boolean loading;
 
     public SettingsScreen(Runnable onBack) {
+        musicVolume.getAccessibleContext().setAccessibleName("Music volume");
         setBorder(BorderFactory.createEmptyBorder(20,28,20,28));
         setLayout(new BorderLayout(0,14));
         JPanel header = transparent(new BorderLayout(16,0));
@@ -106,7 +110,13 @@ public final class SettingsScreen extends Screen {
     private JPanel audioCard(){
         JPanel body=column();JPanel top=transparent(new BorderLayout(8,0));top.add(label("Master volume",15,true,Theme.TEXT),BorderLayout.WEST);top.add(volumeLabel,BorderLayout.EAST);body.add(top);
         JPanel sliderRow=transparent(new BorderLayout(10,0));sliderRow.add(volume,BorderLayout.CENTER);preview.setFont(Theme.FONT_BODY.deriveFont(Font.BOLD,12f));preview.setBorder(BorderFactory.createEmptyBorder(8,12,8,12));sliderRow.add(preview,BorderLayout.EAST);body.add(sliderRow);body.add(Box.createVerticalStrut(6));
-        body.add(optionRow("All sound effects","Master switch for game audio",sound));
+        body.add(label("Master controls music and sound effects.",Theme.FONT_BODY.getSize(),false,Theme.TEXT_MUTED));
+        body.add(optionRow("Background music","Continuous scene soundtrack",music));
+        JPanel musicTop=transparent(new BorderLayout(Theme.GAP_S,0));
+        musicTop.add(label("Music volume",Theme.FONT_BODY.getSize(),true,Theme.TEXT),BorderLayout.WEST);
+        musicTop.add(musicVolumeLabel,BorderLayout.EAST);body.add(musicTop);
+        body.add(musicVolume);body.add(Box.createVerticalStrut(Theme.GAP_S));
+        body.add(optionRow("All sound effects","Buttons, answers and timer cues",sound));
         body.add(optionRow("Button sounds","Hover and click feedback",buttons));
         body.add(optionRow("Answer feedback","Correct and incorrect answer cues",answers));
         body.add(optionRow("Countdown sounds","Quiz timer warnings",countdown));
@@ -128,6 +138,8 @@ public final class SettingsScreen extends Screen {
     private void attachListeners(){
         dark.addActionListener(e->changeTheme(dark.getMode()));light.addActionListener(e->changeTheme(light.getMode()));
         volume.addChangeListener(e->{volumeLabel.setText(volume.getValue()+"%");if(!loading&&!volume.getValueIsAdjusting()){AppSettings.setMasterVolume(volume.getValue());changed("Volume saved.",volume.getValue()==0?"Going quiet? Time to focus!":"Find the perfect volume for your next mission.");}});
+        musicVolume.addChangeListener(e->{musicVolumeLabel.setText(musicVolume.getValue()+"%");if(!loading&&!musicVolume.getValueIsAdjusting()){AppSettings.setMusicVolume(musicVolume.getValue());changed("Music volume saved.","Set the soundtrack for your next mission.");}});
+        bind(music,AppSettings::setMusicEnabled,"Music preference saved.","Your soundtrack, your choice.");
         bind(sound,AppSettings::setSoundEnabled,"Sound effects saved.","Your soundscape is yours to control.");
         bind(buttons,AppSettings::setButtonSoundEnabled,"Button sounds saved.","Every click, just the way you like it.");
         bind(answers,AppSettings::setAnswerSoundEnabled,"Answer sounds saved.","Ready for your next quiz!");
@@ -140,11 +152,12 @@ public final class SettingsScreen extends Screen {
     private void changed(String saved,String message){updateSummary();status.setText(saved);say(message);repaint();}
     private void say(String message){dialogue.setText(message);idle.stop();if(AppSettings.isReducedMotionEnabled()){mascot.showIdle();}else{mascot.showCorrect();idle.restart();}}
     private void updateSummary(){
-        themeSummary.setText("Theme  /  "+(dark.isSelected()?"Dark":"Light"));audioSummary.setText("Audio  /  "+(!sound.isSelected()||volume.getValue()==0?"Muted":volume.getValue()+"%"));motionSummary.setText("Motion  /  "+(motion.isSelected()?"Reduced":"Full"));
+        themeSummary.setText("Theme  /  "+(dark.isSelected()?"Dark":"Light"));audioSummary.setText("<html>Master  /  "+volume.getValue()+"%<br>Music  /  "+(!music.isSelected()?"Off":musicVolume.getValue()+"%"+(volume.getValue()==0||musicVolume.getValue()==0?" (muted)":""))+"<br>SFX  /  "+(!sound.isSelected()?"Off":volume.getValue()==0?"Muted":"On")+"</html>");motionSummary.setText("Motion  /  "+(motion.isSelected()?"Reduced":"Full"));
+        musicVolume.setEnabled(music.isSelected());
         boolean enabled=sound.isSelected();buttons.setEnabled(enabled);answers.setEnabled(enabled);countdown.setEnabled(enabled);preview.setEnabled(enabled&&volume.getValue()>0);
     }
     public void restoreDefaults(){AppSettings.resetDefaults();refreshFromPreferences();changed("Default preferences restored.","Back to the classics! Your progress is safe.");}
-    public void refreshFromPreferences(){loading=true;try{dark.setSelected(AppSettings.getThemeMode()==AppSettings.ThemeMode.DARK);light.setSelected(!dark.isSelected());volume.setValue(AppSettings.getMasterVolume());volumeLabel.setText(volume.getValue()+"%");sound.setSelected(AppSettings.isSoundEnabled());buttons.setSelected(AppSettings.isButtonSoundEnabled());answers.setSelected(AppSettings.isAnswerSoundEnabled());countdown.setSelected(AppSettings.isCountdownSoundEnabled());motion.setSelected(AppSettings.isReducedMotionEnabled());updateSummary();}finally{loading=false;}}
+    public void refreshFromPreferences(){loading=true;try{dark.setSelected(AppSettings.getThemeMode()==AppSettings.ThemeMode.DARK);light.setSelected(!dark.isSelected());volume.setValue(AppSettings.getMasterVolume());volumeLabel.setText(volume.getValue()+"%");music.setSelected(AppSettings.isMusicEnabled());musicVolume.setValue(AppSettings.getMusicVolume());musicVolumeLabel.setText(musicVolume.getValue()+"%");sound.setSelected(AppSettings.isSoundEnabled());buttons.setSelected(AppSettings.isButtonSoundEnabled());answers.setSelected(AppSettings.isAnswerSoundEnabled());countdown.setSelected(AppSettings.isCountdownSoundEnabled());motion.setSelected(AppSettings.isReducedMotionEnabled());updateSummary();}finally{loading=false;}}
     private static final class ScrollContent extends JPanel implements Scrollable{
         ScrollContent(JPanel content){super(new BorderLayout());setOpaque(false);add(content,BorderLayout.NORTH);}
         public Dimension getPreferredScrollableViewportSize(){return getPreferredSize();}

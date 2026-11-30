@@ -12,9 +12,10 @@ public enum SoundEffect {
     JOLT_SPARK("jolt/jolt_spark.wav", 1.0f),
     JOLT_JOLT("jolt/jolt_jolt.wav", 0.8f),
     JOLT_SURGE("jolt/jolt_surge.wav", 0.9f),
+    JOLT_JAVAJOLT("jolt/javajolt.wav", 1.5f),
     JOLT_SHORT_CIRCUIT("jolt/jolt_short_circuit.wav", 0.5f),
 
-    TIMER_COUNTDOWN("timer/timer_countdown_3.wav", 1.0f);
+    TIMER_COUNTDOWN("timer/timer_countdown_3.wav", 0.75f);
 
 
     private final String resourcePath;

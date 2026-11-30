@@ -13,10 +13,11 @@ import javax.imageio.ImageIO;
 /**
  * Loads the Softline UI Kit art used by the Swing screens.
  *
- * <p>Every file in {@code assets/} is the PNG_2x version of the kit. The kit is
+ * <p>UI kit files in {@code assets/} use the PNG_2x version of the kit. The kit is
  * authored at 1x, so all slice numbers in this code stay in 1x "design pixels"
  * and {@link #PIXEL_SCALE} is used when sampling the real image. That keeps the
- * code readable and lets the UI look sharp on high-DPI displays.</p>
+ * code readable and lets the UI look sharp on high-DPI displays. Standalone
+ * artwork such as application icons uses its exported pixel dimensions.</p>
  */
     public final class UiAssets {
 

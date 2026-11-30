@@ -25,6 +25,8 @@ public final class EnemyArtworkIntegrationCheck {
         System.out.println("PASS: Team mascot (all 3 emotions)");
 
         EnemyRoster roster = new EnemyRoster();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        String readme = java.nio.file.Files.readString(java.nio.file.Path.of("README.md"));
         for (Topic topic : Topic.values()) {
             BufferedImage[] variants = new BufferedImage[CharacterEmotion.values().length];
             int index = 0;
@@ -38,12 +40,21 @@ public final class EnemyArtworkIntegrationCheck {
                     "Idle and hurt sprites are identical for " + topic);
 
             // The enemy identity is preserved across gameplay difficulty levels.
-            String enemyName = null;
+            String enemyName = EnemyRoster.enemyNameFor(topic);
+            String expectedName = switch (topic) {
+                case VARIABLES -> "Varadox";
+                case OPERATORS -> "Operax";
+                case DECISIONS -> "Ifrit";
+                case LOOPS -> "Infinitux";
+                case ARRAYS -> "Indexius";
+                case EXCEPTION_HANDLING -> "Exceptor";
+                case OOP -> "Polymorphus";
+            };
+            require(enemyName.equals(expectedName), "Incorrect official name: " + topic);
+            require(!enemyName.isBlank() && names.add(enemyName), "Empty or duplicate enemy name: " + topic);
+            require(readme.contains("<b>" + enemyName + "</b>"), "README missing roster name: " + enemyName);
             for (Difficulty difficulty : Difficulty.values()) {
                 Enemy enemy = roster.getEnemy(topic, difficulty);
-                if (enemyName == null) {
-                    enemyName = enemy.getName();
-                }
                 require(enemy.getName().equals(enemyName),
                         "Enemy identity changes with difficulty: " + topic);
             }

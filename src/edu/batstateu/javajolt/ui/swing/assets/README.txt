@@ -66,3 +66,23 @@ CHARACTER_ART_INTEGRATION.md.
 
 Team-authored achievement badge PNGs: achievements/<achievement_enum_name_lowercase>.png
 Rendered by BadgeSlot in the gallery and dashboard.
+
+OWNER-COMPOSED MUSIC
+--------------------
+music/{title,textbook,variables,operators,decisions,loops,arrays,exception_handling,oop}.wav
+Nine unchanged PCM WAVs from the owner's JavaJolt OST.zip. MusicTrack and the
+window-scoped MusicPlayer own this independent category; these are not SFX.
+See music/README.txt for provenance, mapping, resource lookup, looping and gain.
+
+OFFICIAL APPLICATION ICON
+--------------------------
+icons/javajolt_{16,24,32,48,64,128,256}.png
+Transparent team-authored Jolty head, exported directly from an 88x88 master.
+These are actual icon pixel sizes: do not apply PIXEL_SCALE, NinePatch or theme
+recoloring. MainWindow.configureWindowIcon() supplies the available variants to
+JFrame.setIconImages() before visibility. Missing/invalid optional icons warn
+and are skipped; essential UiAssets failures retain their normal behavior.
+StagePreview's game window and difficulty switcher use the same icon list.
+Editable source, unchanged supplied PNG, master and Windows ICO live in
+art-source/icons/. Regenerate with python -B tools/export_application_icons.py.
+See art-source/README.md for framing, provenance and future revisions.
